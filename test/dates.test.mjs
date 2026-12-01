@@ -42,3 +42,9 @@ test("isRange: whether isCurrent can read a range at all", () => {
   for (const r of ["sometime", "smarch 2026 – apr 2026", "jan 2026 – whenever", "", "jan 2026 –"])
     assert.equal(isRange(r), false, r);
 });
+
+test("isRange: a range that ends before it starts is not a range", () => {
+  assert.equal(isRange("dec 2026 – jan 2026"), false);
+  assert.equal(isRange("2025 – 2024"), false);
+  assert.equal(isRange("jan 2026 – jan 2026"), true);
+});

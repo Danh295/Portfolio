@@ -31,6 +31,9 @@ export function isCurrent(range, date) {
 /** Whether `range` reads as a date range at all (one isCurrent can't read is never current). */
 export function isRange(range) {
   const [from, to, ...rest] = range.split(/\s*[–—-]\s*/);
-  if (rest.length || !period(from)) return false;
-  return to === undefined || /^(present|now)$/i.test(to.trim()) || !!period(to);
+  const start = period(from);
+  if (rest.length || !start) return false;
+  if (to === undefined || /^(present|now)$/i.test(to.trim())) return true;
+  const end = period(to);
+  return !!end && start[0] < end[1]; // a range that ends before it starts is never current
 }

@@ -207,3 +207,43 @@ test("experience: the derived now is a boolean", () => {
   assert.deepEqual(experienceProblems(job({ now: false }), jobCtx), []);
   flags(experienceProblems(job({ now: "yes" }), jobCtx), "now");
 });
+
+// Review follow-ups (2026-12-01).
+test("media: a bare string or number is a problem, not a crash", () => {
+  flags(projectProblems(project({ media: ["boot"] }), ctx), "media[0]");
+  flags(projectProblems(project({ media: [3] }), ctx), "media[0]");
+});
+
+test("an optional field set to undefined counts as left out, as the page reads it", () => {
+  const p = project({ media: undefined, role: undefined, location: undefined });
+  assert.deepEqual(projectProblems(p, ctx), []);
+  assert.deepEqual(experienceProblems(job({ tags: undefined, project: undefined }), jobCtx), []);
+});
+
+test("experience: loc is lowercase (a city or region)", () => {
+  flags(experienceProblems(job({ loc: "Waterloo, ON" }), jobCtx), "loc");
+});
+
+// The shell names each job's file from its company (src/lib/shell/fs.js expFile).
+test("contentProblems: two companies that make the same shell file are a clash", () => {
+  const two = [job(), job({ company: "City-of-Waterloo" })];
+  flags(contentProblems(content({ experience: two })), "company");
+  flags(contentProblems(content({ experience: [job({ company: "!!" })] })), "company");
+});
+
+test("contentProblems: an entry missing its name is labelled by its place in the list", () => {
+  const problems = contentProblems(
+    content({
+      projects: [project({ slug: undefined })],
+      experience: [job({ company: undefined })],
+    }),
+  );
+  assert.ok(
+    problems.some((p) => p.startsWith("projects[0]: slug")),
+    JSON.stringify(problems),
+  );
+  assert.ok(
+    problems.some((p) => p.startsWith("experience[0]: company")),
+    JSON.stringify(problems),
+  );
+});

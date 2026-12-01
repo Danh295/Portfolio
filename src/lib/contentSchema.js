@@ -4,8 +4,12 @@
 
 import { isRange } from "@/lib/dates";
 import { mediaKey } from "@/lib/media";
+import { expFile } from "@/lib/shell/fs";
 
 const isText = (v) => typeof v === "string" && v.trim() !== "";
+const isObject = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
+// An optional field set to undefined is left out, the way the page reads it (`media ?? []`).
+const given = (obj, k) => obj[k] !== undefined;
 
 // Stored as displayed (CLAUDE.md): the site's own names and dates are lowercase.
 function lowercase(out, obj, fields) {
@@ -53,13 +57,13 @@ function links(out, v) {
 function media(out, v, slug, grids) {
   if (!Array.isArray(v)) return out.push("media: not a list");
   if (!v.length) return out.push("media: empty (leave the field out instead)");
-  const priv = v.filter((m) => m && "private" in m).length;
+  const priv = v.filter((m) => isObject(m) && "private" in m).length;
   if (priv && v.length > 1) out.push("media: a private placeholder must be the only item");
-  const files = v.map((m) => m?.file).filter(Boolean);
+  const files = v.map((m) => (isObject(m) ? m.file : undefined)).filter(Boolean);
   if (new Set(files).size !== files.length) out.push("media: a file is listed twice");
   v.forEach((m, i) => {
     const at = `media[${i}].`;
-    if (!m || typeof m !== "object") return out.push(`media[${i}]: not an object`);
+    if (!isObject(m)) return out.push(`media[${i}]: not an object`);
     if ("private" in m) {
       onlyKeys(out, at, m, ["private"]);
       if (!isText(m.private)) out.push(at + "private: say why there's nothing to show");
@@ -90,7 +94,7 @@ export function projectProblems(p, { categories, grids }) {
   for (const f of PROJECT_TEXT)
     if (!isText(p[f])) out.push(`${f}: missing or not a non-empty string`);
   for (const f of PROJECT_OPTIONAL)
-    if (f in p && !isText(p[f])) out.push(`${f}: given but not a non-empty string`);
+    if (given(p, f) && !isText(p[f])) out.push(`${f}: given but not a non-empty string`);
   if (isText(p.slug) && !/^[a-z0-9-]+$/.test(p.slug)) out.push("slug: not a-z, 0-9 and -");
   if (isText(p.year) && !/^\d{4}$/.test(p.year)) out.push("year: not a four-digit year");
   if (!categories.includes(p.category)) out.push(`category: ${p.category} is not a folder`);
@@ -98,7 +102,7 @@ export function projectProblems(p, { categories, grids }) {
   textList(out, "tags", p.tags, { unique: true });
   textList(out, "bullets", p.bullets);
   links(out, p.links);
-  if ("media" in p) media(out, p.media, p.slug, grids);
+  if (given(p, "media")) media(out, p.media, p.slug, grids);
   return out;
 }
 
@@ -108,13 +112,13 @@ const JOB_TEXT = ["title", "company", "loc", "date", "summary"];
 export function experienceProblems(e, { slugs }) {
   const out = [];
   onlyKeys(out, "", e, [...JOB_TEXT, "details", "tags", "project", "now"]);
-  if ("now" in e && typeof e.now !== "boolean") out.push("now: not a boolean");
+  if (given(e, "now") && typeof e.now !== "boolean") out.push("now: not a boolean");
   for (const f of JOB_TEXT) if (!isText(e[f])) out.push(`${f}: missing or not a non-empty string`);
   if (isText(e.date) && !isRange(e.date)) out.push(`date: "${e.date}" doesn't read as a range`);
-  lowercase(out, e, ["title", "date"]);
+  lowercase(out, e, ["title", "loc", "date"]);
   textList(out, "details", e.details);
-  if ("tags" in e) textList(out, "tags", e.tags, { unique: true });
-  if ("project" in e && !slugs.has(e.project)) out.push(`project: no project ${e.project}`);
+  if (given(e, "tags")) textList(out, "tags", e.tags, { unique: true });
+  if (given(e, "project") && !slugs.has(e.project)) out.push(`project: no project ${e.project}`);
   return out;
 }
 
@@ -128,18 +132,25 @@ function repeated(items, key) {
   }
 }
 
-/** Every problem in the site's content, each prefixed with the project or company it's from. */
+/** Every problem in the site's content, each prefixed with the project or company it's from
+ * (or its place in the list when that name is missing). */
 export function contentProblems({ projects, categories, experience, grids }) {
   const slugs = new Set(projects.map((p) => p.slug));
+  const name = (v, list, i) => (isText(v) ? v : `${list}[${i}]`);
   const out = [
-    ...projects.flatMap((p) =>
-      projectProblems(p, { categories, grids }).map((m) => `${p.slug}: ${m}`),
+    ...projects.flatMap((p, i) =>
+      projectProblems(p, { categories, grids }).map((m) => `${name(p.slug, "projects", i)}: ${m}`),
     ),
-    ...experience.flatMap((e) => experienceProblems(e, { slugs }).map((m) => `${e.company}: ${m}`)),
+    ...experience.flatMap((e, i) =>
+      experienceProblems(e, { slugs }).map((m) => `${name(e.company, "experience", i)}: ${m}`),
+    ),
   ];
   const slug = repeated(projects, (p) => p.slug);
   if (slug !== undefined) out.push(`slug: ${slug} is used twice`);
-  const company = repeated(experience, (e) => String(e.company).toLowerCase());
-  if (company !== undefined) out.push(`company: ${company} is used twice (it names a file)`);
+  // The shell names each job's file from its company, so two that make one name would clash.
+  const files = experience.filter((e) => isText(e.company)).map(expFile);
+  if (files.includes(".log")) out.push("company: a company makes an empty shell file name");
+  const file = repeated(files, (f) => f);
+  if (file !== undefined) out.push(`company: two companies make the shell file ${file}`);
   return out;
 }

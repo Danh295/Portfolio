@@ -8,7 +8,8 @@ const slugify = (s) =>
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
-const expFile = (e) => slugify(e.company) + ".log";
+/** A job's file name in ~/experience (the schema checks two never clash). */
+export const expFile = (e) => slugify(e.company) + ".log";
 
 /** ["projects", "hackathon"] → "~/projects/hackathon" */
 export const pstr = (parts) => (parts.length ? "~/" + parts.join("/") : "~");
