@@ -4,18 +4,21 @@ import { projects, projectCategories } from "@/data/projects";
 import { experienceEntries } from "@/data/experience";
 import { coreTechStack, courses, homeContent, whoamiFacts } from "@/data/home";
 import { buildItems, buildSkills } from "@/lib/skills";
+import { contentProblems } from "@/lib/contentSchema";
+import grids from "@/data/media-grids.json" with { type: "json" };
 
-test("projects: unique slugs, known category, required fields, https links", () => {
-  const slugs = projects.map((p) => p.slug);
-  assert.equal(new Set(slugs).size, slugs.length);
-  for (const p of projects) {
-    assert.match(p.slug, /^[a-z0-9-]+$/, p.slug);
-    assert.ok(projectCategories.includes(p.category), p.slug);
-    for (const f of ["title", "org", "context", "timeline", "year", "purpose"])
-      assert.ok(p[f], p.slug + " needs " + f);
-    assert.ok(p.bullets.length && p.tags.length, p.slug);
-    for (const l of p.links) assert.match(l.href, /^https:\/\//, p.slug + " " + l.label);
-  }
+// The shape of every project and job (src/lib/contentSchema.js): field types, links, media,
+// casing, dates and the job → project links. A problem names the entry and the field.
+test("the content matches its schema", () => {
+  assert.deepEqual(
+    contentProblems({
+      projects,
+      categories: projectCategories,
+      experience: experienceEntries,
+      grids,
+    }),
+    [],
+  );
 });
 
 // A hackathon is a team effort, so it says how big the team was and which part was Danny's:
@@ -26,13 +29,8 @@ test("every hackathon says the team size and, for a team, which part was Danny's
   }
 });
 
-test("experience: required fields, unique companies (they become file names)", () => {
-  const names = experienceEntries.map((e) => e.company.toLowerCase());
-  assert.equal(new Set(names).size, names.length);
-  for (const e of experienceEntries)
-    for (const f of ["title", "company", "loc", "date", "summary"])
-      assert.ok(e[f], e.company + " needs " + f);
-  assert.ok(experienceEntries.filter((e) => e.now).length <= 1, "at most one current role");
+test("at most one current role", () => {
+  assert.ok(experienceEntries.filter((e) => e.now).length <= 1);
 });
 
 test("whoami facts come from the hero's facts", () => {
@@ -67,12 +65,6 @@ test("every skill is used by a project, a job or a course", () => {
     .filter((i) => i.used === 0)
     .map((i) => i.name);
   assert.deepEqual(unused, []);
-});
-
-test("a job's project link names a real project", () => {
-  const slugs = new Set(projects.map((p) => p.slug));
-  for (const e of experienceEntries)
-    if (e.project) assert.ok(slugs.has(e.project), e.company + " links " + e.project);
 });
 
 test("Git is used by every item", () => {

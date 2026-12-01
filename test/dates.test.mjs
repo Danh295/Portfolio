@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { isCurrent } from "@/lib/dates";
+import { isCurrent, isRange } from "@/lib/dates";
 
 const on = (y, m, d) => new Date(Date.UTC(y, m - 1, d));
 
@@ -34,4 +34,11 @@ test("any dash, spacing or case reads the same", () => {
   assert.equal(isCurrent("jan 2027 – Present", on(2027, 2, 1)), true);
   assert.equal(isCurrent("oct 2026", d), true, "a single month");
   assert.equal(isCurrent("oct 2026", on(2026, 11, 1)), false);
+});
+
+test("isRange: whether isCurrent can read a range at all", () => {
+  for (const r of ["sep 2026 – dec 2026", "2024 – 2025", "jan 2027 – present", "jun 2026", "2026"])
+    assert.equal(isRange(r), true, r);
+  for (const r of ["sometime", "smarch 2026 – apr 2026", "jan 2026 – whenever", "", "jan 2026 –"])
+    assert.equal(isRange(r), false, r);
 });

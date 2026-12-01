@@ -27,3 +27,10 @@ export function isCurrent(range, date) {
   const end = period(to);
   return !!end && t < end[1];
 }
+
+/** Whether `range` reads as a date range at all (one isCurrent can't read is never current). */
+export function isRange(range) {
+  const [from, to, ...rest] = range.split(/\s*[–—-]\s*/);
+  if (rest.length || !period(from)) return false;
+  return to === undefined || /^(present|now)$/i.test(to.trim()) || !!period(to);
+}

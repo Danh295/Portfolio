@@ -1,0 +1,145 @@
+// The content's shape, checked (pure: data in, a list of problems out; [] when it's fine).
+// test/data.test.mjs runs it over src/data, so a malformed entry fails `npm test` instead of
+// crashing a page or rendering a blank. Each problem names its field.
+
+import { isRange } from "@/lib/dates";
+import { mediaKey } from "@/lib/media";
+
+const isText = (v) => typeof v === "string" && v.trim() !== "";
+
+// Stored as displayed (CLAUDE.md): the site's own names and dates are lowercase.
+function lowercase(out, obj, fields) {
+  for (const f of fields)
+    if (isText(obj[f]) && obj[f] !== obj[f].toLowerCase()) out.push(`${f}: not lowercase`);
+}
+
+// A non-empty list of non-empty strings (tags, bullets, details).
+function textList(out, name, v, { unique = false } = {}) {
+  if (!Array.isArray(v)) return out.push(`${name}: not a list`);
+  if (!v.length) return out.push(`${name}: empty`);
+  v.forEach((s, i) => isText(s) || out.push(`${name}[${i}]: not a non-empty string`));
+  if (unique && new Set(v).size !== v.length) out.push(`${name}: repeated entry`);
+}
+
+// Keys an object may have; anything else is a typo the page would silently ignore.
+function onlyKeys(out, name, obj, allowed) {
+  for (const k of Object.keys(obj))
+    if (!allowed.includes(k)) out.push(`${name}${k}: unknown field`);
+}
+
+function isHttps(href) {
+  if (typeof href !== "string") return false;
+  try {
+    const u = new URL(href);
+    return u.protocol === "https:" && u.hostname !== "";
+  } catch {
+    return false;
+  }
+}
+
+function links(out, v) {
+  if (!Array.isArray(v)) return out.push("links: not a list");
+  v.forEach((l, i) => {
+    const at = `links[${i}].`;
+    if (!l || typeof l !== "object") return out.push(`links[${i}]: not an object`);
+    onlyKeys(out, at, l, ["label", "href"]);
+    if (!isText(l.label)) out.push(at + "label: missing");
+    if (!isHttps(l.href)) out.push(at + "href: not an https URL");
+  });
+}
+
+// The shape src/lib/media.js reads: pictures `{ file, alt, caption }` whose file has a grid
+// (scripts/make-media.mjs built it), or one `{ private }` saying why there's nothing to show.
+function media(out, v, slug, grids) {
+  if (!Array.isArray(v)) return out.push("media: not a list");
+  if (!v.length) return out.push("media: empty (leave the field out instead)");
+  const priv = v.filter((m) => m && "private" in m).length;
+  if (priv && v.length > 1) out.push("media: a private placeholder must be the only item");
+  const files = v.map((m) => m?.file).filter(Boolean);
+  if (new Set(files).size !== files.length) out.push("media: a file is listed twice");
+  v.forEach((m, i) => {
+    const at = `media[${i}].`;
+    if (!m || typeof m !== "object") return out.push(`media[${i}]: not an object`);
+    if ("private" in m) {
+      onlyKeys(out, at, m, ["private"]);
+      if (!isText(m.private)) out.push(at + "private: say why there's nothing to show");
+      return;
+    }
+    onlyKeys(out, at, m, ["file", "alt", "caption"]);
+    for (const f of ["file", "alt", "caption"]) if (!isText(m[f])) out.push(at + f + ": missing");
+    if (isText(m.file) && !grids[mediaKey(slug, m.file)])
+      out.push(`${at}file: no grid for ${mediaKey(slug, m.file)} (run scripts/make-media.mjs)`);
+  });
+}
+
+const PROJECT_TEXT = ["slug", "title", "org", "context", "timeline", "year", "purpose"];
+const PROJECT_OPTIONAL = ["role", "location"];
+
+/** What's wrong with one project; `categories` is projectCategories, `grids` media-grids.json. */
+export function projectProblems(p, { categories, grids }) {
+  const out = [];
+  onlyKeys(out, "", p, [
+    ...PROJECT_TEXT,
+    ...PROJECT_OPTIONAL,
+    "category",
+    "bullets",
+    "tags",
+    "links",
+    "media",
+  ]);
+  for (const f of PROJECT_TEXT)
+    if (!isText(p[f])) out.push(`${f}: missing or not a non-empty string`);
+  for (const f of PROJECT_OPTIONAL)
+    if (f in p && !isText(p[f])) out.push(`${f}: given but not a non-empty string`);
+  if (isText(p.slug) && !/^[a-z0-9-]+$/.test(p.slug)) out.push("slug: not a-z, 0-9 and -");
+  if (isText(p.year) && !/^\d{4}$/.test(p.year)) out.push("year: not a four-digit year");
+  if (!categories.includes(p.category)) out.push(`category: ${p.category} is not a folder`);
+  lowercase(out, p, ["title", "timeline"]);
+  textList(out, "tags", p.tags, { unique: true });
+  textList(out, "bullets", p.bullets);
+  links(out, p.links);
+  if ("media" in p) media(out, p.media, p.slug, grids);
+  return out;
+}
+
+const JOB_TEXT = ["title", "company", "loc", "date", "summary"];
+
+/** What's wrong with one experience entry; `slugs` is the set of project slugs. */
+export function experienceProblems(e, { slugs }) {
+  const out = [];
+  onlyKeys(out, "", e, [...JOB_TEXT, "details", "tags", "project", "now"]);
+  if ("now" in e && typeof e.now !== "boolean") out.push("now: not a boolean");
+  for (const f of JOB_TEXT) if (!isText(e[f])) out.push(`${f}: missing or not a non-empty string`);
+  if (isText(e.date) && !isRange(e.date)) out.push(`date: "${e.date}" doesn't read as a range`);
+  lowercase(out, e, ["title", "date"]);
+  textList(out, "details", e.details);
+  if ("tags" in e) textList(out, "tags", e.tags, { unique: true });
+  if ("project" in e && !slugs.has(e.project)) out.push(`project: no project ${e.project}`);
+  return out;
+}
+
+// The first repeated value of `key` across `items`, if any.
+function repeated(items, key) {
+  const seen = new Set();
+  for (const it of items) {
+    const k = key(it);
+    if (seen.has(k)) return k;
+    seen.add(k);
+  }
+}
+
+/** Every problem in the site's content, each prefixed with the project or company it's from. */
+export function contentProblems({ projects, categories, experience, grids }) {
+  const slugs = new Set(projects.map((p) => p.slug));
+  const out = [
+    ...projects.flatMap((p) =>
+      projectProblems(p, { categories, grids }).map((m) => `${p.slug}: ${m}`),
+    ),
+    ...experience.flatMap((e) => experienceProblems(e, { slugs }).map((m) => `${e.company}: ${m}`)),
+  ];
+  const slug = repeated(projects, (p) => p.slug);
+  if (slug !== undefined) out.push(`slug: ${slug} is used twice`);
+  const company = repeated(experience, (e) => String(e.company).toLowerCase());
+  if (company !== undefined) out.push(`company: ${company} is used twice (it names a file)`);
+  return out;
+}
