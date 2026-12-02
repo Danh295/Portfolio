@@ -48,3 +48,11 @@ test("isRange: a range that ends before it starts is not a range", () => {
   assert.equal(isRange("2025 – 2024"), false);
   assert.equal(isRange("jan 2026 – jan 2026"), true);
 });
+
+// One reading of a range for both: the schema checks `date` with isRange because isCurrent drives
+// the "● now" badge, so a range isRange turns down must never be current either.
+test("isCurrent and isRange read a range the same way", () => {
+  const inside = on(2026, 2, 1);
+  for (const r of ["jan 2026 – apr 2026 – jun 2026", "apr 2026 – jan 2026", "jan 2026 –"])
+    assert.equal(isCurrent(r, inside) || isRange(r), false, r);
+});

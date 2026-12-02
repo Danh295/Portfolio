@@ -247,3 +247,8 @@ test("contentProblems: an entry missing its name is labelled by its place in the
     JSON.stringify(problems),
   );
 });
+
+// A role without tags isn't counted in the skills (src/data/experience.js); [] reads the same.
+test("experience: empty tags count as no tags", () => {
+  assert.deepEqual(experienceProblems(job({ tags: [] }), jobCtx), []);
+});

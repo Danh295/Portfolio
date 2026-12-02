@@ -16,24 +16,25 @@ function period(s) {
   return mo < 0 ? null : [Date.UTC(y, mo, 1), Date.UTC(y, mo + 1, 1)];
 }
 
-/** Whether `date` falls in `range`, from its first day through the end of its last period. */
-export function isCurrent(range, date) {
-  const [from, to] = range.split(/\s*[–—-]\s*/);
-  const start = period(from);
-  const t = date.getTime();
-  if (!start || t < start[0]) return false;
-  if (to === undefined) return t < start[1]; // a single month or year
-  if (/^(present|now)$/i.test(to.trim())) return true; // open-ended
-  const end = period(to);
-  return !!end && t < end[1];
-}
-
-/** Whether `range` reads as a date range at all (one isCurrent can't read is never current). */
-export function isRange(range) {
+// [start ms, end ms] of a whole range (end exclusive, Infinity when open-ended), or null when it
+// doesn't read as one: two dash-separated parts at most, and it doesn't end before it starts.
+// The one reading isCurrent and isRange share.
+function span(range) {
   const [from, to, ...rest] = range.split(/\s*[–—-]\s*/);
   const start = period(from);
-  if (rest.length || !start) return false;
-  if (to === undefined || /^(present|now)$/i.test(to.trim())) return true;
+  if (rest.length || !start) return null;
+  if (to === undefined) return start; // a single month or year
+  if (/^(present|now)$/i.test(to.trim())) return [start[0], Infinity]; // open-ended
   const end = period(to);
-  return !!end && start[0] < end[1]; // a range that ends before it starts is never current
+  return end && start[0] < end[1] ? [start[0], end[1]] : null;
 }
+
+/** Whether `date` falls in `range`, from its first day through the end of its last period. */
+export function isCurrent(range, date) {
+  const s = span(range);
+  const t = date.getTime();
+  return !!s && s[0] <= t && t < s[1];
+}
+
+/** Whether `range` reads as a date range at all (one that doesn't is never current). */
+export const isRange = (range) => span(range) !== null;

@@ -117,7 +117,9 @@ export function experienceProblems(e, { slugs }) {
   if (isText(e.date) && !isRange(e.date)) out.push(`date: "${e.date}" doesn't read as a range`);
   lowercase(out, e, ["title", "loc", "date"]);
   textList(out, "details", e.details);
-  if (given(e, "tags")) textList(out, "tags", e.tags, { unique: true });
+  // [] is fine here: a role without tags just isn't counted in the skills.
+  if (given(e, "tags") && !(Array.isArray(e.tags) && !e.tags.length))
+    textList(out, "tags", e.tags, { unique: true });
   if (given(e, "project") && !slugs.has(e.project)) out.push(`project: no project ${e.project}`);
   return out;
 }
@@ -149,7 +151,8 @@ export function contentProblems({ projects, categories, experience, grids }) {
   if (slug !== undefined) out.push(`slug: ${slug} is used twice`);
   // The shell names each job's file from its company, so two that make one name would clash.
   const files = experience.filter((e) => isText(e.company)).map(expFile);
-  if (files.includes(".log")) out.push("company: a company makes an empty shell file name");
+  if (files.includes(expFile({ company: "" })))
+    out.push("company: a company makes an empty shell file name");
   const file = repeated(files, (f) => f);
   if (file !== undefined) out.push(`company: two companies make the shell file ${file}`);
   return out;
