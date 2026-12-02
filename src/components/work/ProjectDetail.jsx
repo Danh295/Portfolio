@@ -89,13 +89,21 @@ export default function ProjectDetail({ slug, onBack, onOpen }) {
         </span>
         <div className={styles.head}>
           <span className={styles.no}>{pad(idx + 1)}</span>
+          {/* The title is real text in the export (crawlers, find-in-page, no script), kept
+              transparent by data-fx="pending" until the effect types it in (globals.css). The
+              key gives each project a fresh, pending h1: the effect deletes data-fx and React
+              would not put it back on a step to the next project. */}
           <h1
+            key={p.slug}
             ref={h1}
             className={styles.h1}
             aria-label={p.title}
             tabIndex={-1}
             data-detail-title=""
-          />
+            data-fx="pending"
+          >
+            {p.title}
+          </h1>
         </div>
         <div className={styles.meta}>
           {meta.map(([k, v]) => (

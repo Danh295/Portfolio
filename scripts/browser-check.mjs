@@ -5085,6 +5085,97 @@ for (const [label, size] of [
   );
 }
 
+// A project's h1 types its title in, but the exported page carries the title as text (crawlers,
+// find-in-page, no script), and the page has no other heading to skip a level from (A11Y-08).
+await run("project page heading: the h1 carries its title (1291×808)", DESKTOP, async (tab) => {
+  await tab.go("projects/crapos/");
+  const html = await tab.evaluate(`fetch(location.href).then((r) => r.text()).then((t) => {
+    const hs = [...new DOMParser().parseFromString(t, "text/html").querySelectorAll("h1")];
+    return hs.map((h) => ({ text: h.textContent.trim(), label: h.getAttribute("aria-label") }));
+  })`);
+  check(
+    "the exported page has one h1, and its text is the title",
+    html.length === 1 && html[0].text.length > 0 && html[0].text === html[0].label,
+    html,
+  );
+  // The title has typed in once the h1 is no longer pending or typing and its text is its label
+  // (the export already holds the title, so the text alone would pass before hydration).
+  const titleTyped = async () => {
+    for (let t = 0; t < 60; t++) {
+      if (
+        await tab.evaluate(`(() => { const h = document.querySelector("[data-detail-title]");
+        return !!h && !("fx" in h.dataset) && !("typing" in h.dataset)
+          && h.textContent === h.getAttribute("aria-label"); })()`)
+      )
+        return true;
+      await sleep(100);
+    }
+    return false;
+  };
+  await titleTyped();
+  const live = await tab.evaluate(`(() => {
+    const hs = [...document.querySelectorAll("h1, h2, h3, h4, h5, h6")].filter((h) => h.offsetParent);
+    const lv = hs.map((h) => +h.tagName[1]), h1 = document.querySelector("[data-detail-title]");
+    return { lv, skip: lv.some((l, i) => i > 0 && l > lv[i - 1] + 1),
+      text: h1?.textContent, label: h1?.getAttribute("aria-label") };
+  })()`);
+  check(
+    "live: the first heading is the h1, no level is skipped, and the title has typed in",
+    live.lv[0] === 1 && live.lv.filter((l) => l === 1).length === 1 && !live.skip,
+    live,
+  );
+  check("live: the h1 shows its title", live.text === live.label, live);
+  // Moving to another project types the new title: the first frame painted on the new page
+  // shows neither the old title nor the whole new one. Sampled just after each paint (a task
+  // queued from requestAnimationFrame runs after that frame is drawn; samples before the new
+  // page's h1 exists don't count). Two ways in: the → step (the h1 is keyed by slug, so it is
+  // a fresh, pending one) and Forward from the list (a step replaces the history entry, so
+  // Back/Forward only reaches a project from the list).
+  const moveTo = async (how, act) => {
+    await tab.evaluate(`(() => { const h = () => document.querySelector("[data-detail-title]");
+      window.__from = { path: location.pathname, title: h()?.getAttribute("aria-label") };
+      window.__h1 = [];
+      const tick = () => setTimeout(() => { window.__h1.push({ path: location.pathname,
+        text: h()?.textContent, fx: h()?.dataset.fx ?? null });
+        if (window.__h1.length < 240) requestAnimationFrame(tick); }, 0);
+      requestAnimationFrame(tick); })()`);
+    await act();
+    await sleep(300);
+    const done = await titleTyped();
+    const st = await tab.evaluate(`(() => {
+      const h1 = document.querySelector("[data-detail-title]"), title = h1?.getAttribute("aria-label");
+      const after = window.__h1.filter((s) => s.path !== window.__from.path && s.text !== undefined);
+      return { from: window.__from, title, text: h1?.textContent, path: location.pathname,
+        first: after[0] ?? null, typing: after.some((s) => s.text !== title) };
+    })()`);
+    check(
+      `${how}: the new project's h1 types its own title and ends on it`,
+      done && st.path !== st.from.path && st.typing && st.text === st.title,
+      st,
+    );
+    check(
+      `${how}: the first frame painted shows neither the old title nor the whole new one`,
+      !!st.first &&
+        (st.first.fx === "pending" ||
+          (st.first.text !== st.title && st.first.text !== st.from.title)),
+      st,
+    );
+  };
+  await moveTo("stepped with →", () => tab.key("ArrowRight"));
+  // A step replaces the entry, so Back/Forward only reaches a project from the list: open
+  // one from a row (a push), Esc back to the list (history.back), then Forward.
+  await tab.go("#projects");
+  await tab.gesture(120);
+  await sleep(600);
+  await tab.click(`document.querySelector('[data-row="1"]')`, 30);
+  await titleTyped();
+  await tab.key("Escape");
+  await sleep(1200);
+  const listed = await tab.evaluate(`!document.querySelector("[data-detail-title]")`);
+  check("back on the list before Forward", listed, { listed });
+  await moveTo("forward from the list", () => tab.evaluate(`history.forward()`));
+});
+
 /* ---------- done ---------- */
 
 ws.close();

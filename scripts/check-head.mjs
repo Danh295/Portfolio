@@ -116,6 +116,29 @@ for (const url of INDEXABLE) {
     .map((d) => d.name);
   const routes = routeProblems({ sitemap: INDEXABLE, slugs, exported, origin: ORIGIN });
   check("the sitemap is exactly the site's routes, each exported", routes.length === 0, routes);
+  // Each project page's one h1 carries its title as text, not only as an aria-label: the
+  // title types in after hydration, and an empty h1 is what a crawler would read.
+  const NAMED = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: "\u00a0" };
+  const decodeEntities = (s) =>
+    s.replace(/&(#x[\da-f]+|#\d+|\w+);/gi, (m, e) =>
+      e[0] !== "#"
+        ? (NAMED[e] ?? m)
+        : String.fromCodePoint(
+            e[1] === "x" || e[1] === "X" ? parseInt(e.slice(2), 16) : +e.slice(1),
+          ),
+    );
+  for (const slug of exported) {
+    const html = readFileSync(join(projectsDir, slug, "index.html"), "utf8");
+    const h1s = [...html.matchAll(/<h1\b([^>]*)>([\s\S]*?)<\/h1>/g)].map((m) => ({
+      label: decodeEntities(m[1].match(/\saria-label="([^"]*)"/)?.[1] ?? ""),
+      text: decodeEntities(m[2].replace(/<[^>]*>/g, "").trim()),
+    }));
+    check(
+      `projects/${slug}: one h1, and its text is the title`,
+      h1s.length === 1 && h1s[0].text.length > 0 && h1s[0].text === h1s[0].label,
+      h1s,
+    );
+  }
   const pages = {};
   for (const url of INDEXABLE) {
     const file = fileOf(url);
