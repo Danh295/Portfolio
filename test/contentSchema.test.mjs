@@ -85,6 +85,17 @@ test("links: a list (empty is fine) of a label and an https URL that parses", ()
   );
 });
 
+test("links: a GitHub link names a repo, so a page name never hides a real one silently", () => {
+  const gh = (href) => projectProblems(project({ links: [{ label: "GitHub", href }] }), ctx);
+  assert.deepEqual(gh("https://github.com/example/demo/tree/main"), []);
+  flags(gh("https://github.com/example"), "links[0].href"); // a profile
+  flags(gh("https://github.com/team/demo"), "links[0].href"); // a GitHub page, not an owner
+  flags(gh("https://gitlab.com/example/demo"), "links[0].href");
+  // another label may point anywhere on github.com
+  const other = project({ links: [{ label: "profile", href: "https://github.com/example" }] });
+  assert.deepEqual(projectProblems(other, ctx), []);
+});
+
 test("role and location are optional, but a non-empty string when given", () => {
   assert.deepEqual(projectProblems(project({ role: "solo", location: "waterloo, on" }), ctx), []);
   flags(projectProblems(project({ role: "" }), ctx), "role");

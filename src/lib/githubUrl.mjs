@@ -4,12 +4,38 @@
 const HOSTS = new Set(["github.com", "www.github.com"]);
 
 // Top-level github.com pages that are not a user or org, so "github.com/<one of these>/<x>" is
-// never a repo (github.com/orgs/acme, /sponsors/me, /features/actions...).
+// never a repo (github.com/orgs/acme, /sponsors/me, /features/actions...). The words of
+// github.com/Mottie/github-reserved-names (reserved-names.json, read 2026-12-02; it says it is
+// not complete) plus "solutions". A missed name is fetched, 404s and turns the repo check red;
+// a name that is a real owner would hide its repo, so contentSchema makes a "GitHub" link that
+// doesn't parse fail npm test.
 const RESERVED = new Set(
   (
-    "orgs sponsors features topics marketplace settings users login about pricing collections " +
-    "explore notifications issues pulls search enterprise apps trending readme security site " +
-    "customer-stories solutions resources"
+    "about account admin advisories anonymous any api apps attributes auth billing blob blog " +
+    "bounty branches business businesses c cache careers case-studies categories central " +
+    "certification changelog chat cla cloud codereview codespaces collection collections " +
+    "comments commit commits companies compare contact contributing cookbook copilot coupons " +
+    "customer customer-stories customers dashboard dashboard-feed dashboards design develop " +
+    "developer diff discover discussions downloads downtime editor editors edu education " +
+    "enterprise enterprises events explore featured features feed files fixtures forked " +
+    "garage ghost gist gists git-guides github-copilot graphs groups guide guides help " +
+    "help-wanted home hooks hosting hovercards identity images inbox individual info " +
+    "integration interfaces introduction invalid-email-address investors issues jobs join " +
+    "journal journals lab labs languages launch layouts learn legal library linux listings " +
+    "lists login logos logout mac maintenance malware man marketplace mcp mention mentioned " +
+    "mentioning mentions migrating milestones mine mirrors mobile navigation network new news " +
+    "newsletter newsroom none nonprofit nonprofits notices notifications oauth offer " +
+    "open-source organisations organizations orgs pages partners payments personal plans " +
+    "plugins popular popularity posts press preview pricing professional projects pulls raw " +
+    "readme recommendations redeem releases render reply repos repositories resources restore " +
+    "revert save-net-neutrality saved scraping search security services sessions settings " +
+    "shareholders showcases signin signup site site-policy sitemap social-impact socials " +
+    "solutions spam sponsors ssh staff starred stars static status statuses storage store " +
+    "stories styleguide subscriptions suggest suggestion suggestions support suspended talks " +
+    "teach teacher teachers teaching team teams ten terms timeline topic topics tos tour " +
+    "train training translations tree trending undefined updates user-attachments username " +
+    "users visualization w watching why-github wiki wikis windows works-with www0 www1 www2 " +
+    "www3 www4 www5 www6 www7 www8 www9"
   ).split(" "),
 );
 

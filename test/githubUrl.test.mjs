@@ -80,6 +80,9 @@ test("parseGithubRepo: reserved top-level github.com pages are not repos", () =>
     assert.equal(key(`https://github.com/${r}/x`), null, r);
   for (const r of ["security", "site", "customer-stories", "solutions", "resources"])
     assert.equal(key(`https://github.com/${r}/x`), null, r);
+  // the 2026-11-21 audit's misses, and others from the sourced list
+  for (const r of ["new", "codespaces", "copilot", "team", "contact", "events", "stars", "mcp"])
+    assert.equal(key(`https://github.com/${r}/x`), null, r);
   assert.equal(key("https://github.com/Orgs/acme"), null);
   assert.equal(key("https://github.com/orgs-fan/thing"), "orgs-fan/thing");
   assert.deepEqual(linkedRepos([{ links: [{ href: "https://github.com/sponsors/me" }] }]), []);

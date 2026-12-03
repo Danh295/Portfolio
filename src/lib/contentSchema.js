@@ -3,6 +3,7 @@
 // crashing a page or rendering a blank. Each problem names its field.
 
 import { isRange } from "@/lib/dates";
+import { parseGithubRepo } from "@/lib/githubUrl.mjs";
 import { mediaKey } from "@/lib/media";
 import { expFile } from "@/lib/shell/fs";
 
@@ -49,6 +50,10 @@ function links(out, v) {
     onlyKeys(out, at, l, ["label", "href"]);
     if (!isText(l.label)) out.push(at + "label: missing");
     if (!isHttps(l.href)) out.push(at + "href: not an https URL");
+    // The sync and the repo check skip a link parseGithubRepo rejects, so a repo whose owner
+    // its page-name list wrongly holds would lose its stars and date with nothing failing.
+    else if (l.label === "GitHub" && !parseGithubRepo(l.href))
+      out.push(at + "href: a GitHub link that is not a github.com/<owner>/<repo> page");
   });
 }
 
