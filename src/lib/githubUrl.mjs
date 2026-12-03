@@ -6,9 +6,10 @@ const HOSTS = new Set(["github.com", "www.github.com"]);
 // Top-level github.com pages that are not a user or org, so "github.com/<one of these>/<x>" is
 // never a repo (github.com/orgs/acme, /sponsors/me, /features/actions...). The words of
 // github.com/Mottie/github-reserved-names (reserved-names.json, read 2026-12-02; it says it is
-// not complete) plus "solutions". A missed name is fetched, 404s and turns the repo check red;
-// a name that is a real owner would hide its repo, so contentSchema makes a "GitHub" link that
-// doesn't parse fail npm test.
+// not complete) plus "solutions". A missed name is still read as a repo: the sync and the repo
+// check ask GitHub for it, and the repo check reports a 404 as gone (that GitHub answers 404 for
+// a page name is an inference). A name that is a real owner would hide its repos, so
+// contentSchema fails any github.com link this parser rejects.
 const RESERVED = new Set(
   (
     "about account admin advisories anonymous any api apps attributes auth billing blob blog " +
@@ -39,6 +40,16 @@ const RESERVED = new Set(
   ).split(" "),
 );
 
+/** Whether a link is on github.com at all (an http(s) URL on one of its hosts). */
+export function isGithubLink(href) {
+  try {
+    const u = new URL(href);
+    return (u.protocol === "https:" || u.protocol === "http:") && HOSTS.has(u.hostname);
+  } catch {
+    return false;
+  }
+}
+
 /**
  * The repo a link points at, { owner, name, key: "owner/name" } as the link spells it, or null
  * when it isn't a GitHub repo page: another host (gist.github.com, github.com.example.org), a
@@ -46,13 +57,8 @@ const RESERVED = new Set(
  * suffix, a query or a hash still name the repo.
  */
 export function parseGithubRepo(href) {
-  let u;
-  try {
-    u = new URL(href);
-  } catch {
-    return null;
-  }
-  if ((u.protocol !== "https:" && u.protocol !== "http:") || !HOSTS.has(u.hostname)) return null;
+  if (!isGithubLink(href)) return null;
+  const u = new URL(href);
   const [owner, rest] = u.pathname.split("/").filter(Boolean);
   const name = rest?.replace(/\.git$/, "");
   if (
