@@ -4475,6 +4475,14 @@ await run("a shell render error stays in the shell (1291×808)", DESKTOP, async 
   );
 });
 
+// Drops only the errors a poisoned built-in caused ("boom"), so any other error in the case
+// still fails "no console errors".
+const dropBoom = (tab) => {
+  const keep = tab.errors.filter((e) => !/boom/.test(String(e)));
+  tab.errors.length = 0;
+  tab.errors.push(...keep);
+};
+
 // Terminal mode has a boundary of its own: a render error there swaps it for a notice in the
 // same place, with a way back to the gui, instead of the route's error page.
 await run(
@@ -4486,9 +4494,10 @@ await run(
     await sleep(400);
     await tab.send("Input.insertText", { text: "./app --mode terminal" });
     await tab.key("Enter");
-    await sleep(1200);
-    const mode = () => tab.evaluate("document.querySelector('[data-mode]')?.dataset.mode");
-    const term = await mode();
+    const term = await tab.evaluate(`(async () => { for (let t = 0; t < 4000; t += 100) {
+      if (document.querySelector('[data-mode]')?.dataset.mode === "term") return "term";
+      await new Promise((r) => setTimeout(r, 100)); } return document.querySelector('[data-mode]')?.dataset.mode; })()`);
+    check("terminal mode is on before the error", term === "term", { term });
     await tab.evaluate(`(() => { const j = Array.prototype.join; window.__join = j;
     Array.prototype.join = function (...a) { if (this[0] === "projects" && this.length === 1) throw new Error("boom"); return j.apply(this, a); }; })()`);
     // The working directory changes, so terminal mode's title bar renders its path and throws.
@@ -4498,11 +4507,11 @@ await run(
     const state = await tab.evaluate(`({
     alert: document.querySelector('[role="alert"]')?.textContent ?? null,
     route: /something went wrong/.test(document.body.innerText) })`);
-    tab.errors.length = 0;
+    dropBoom(tab);
     check(
       "terminal mode is replaced by a notice, not the route's error page",
-      term === "term" && /terminal mode hit an error/.test(state.alert ?? "") && !state.route,
-      { term, ...state },
+      /terminal mode hit an error/.test(state.alert ?? "") && !state.route,
+      state,
     );
     await tab.evaluate(`Array.prototype.join = window.__join`);
     await tab.click(
@@ -4523,12 +4532,13 @@ await run(
 // The hero's egg has a boundary of its own too: a render error in its frame swaps the frame for a
 // notice and the rest of the page stays. The frame is made to throw as it mounts on the client
 // (leaving a project for home), by refusing its aria-label. Pressing the egg's keys with no frame
-// must not throw from the game loop, and try again brings a working frame back.
+// must not throw from the game loop; try again while the cause remains shows the notice again,
+// with one attempt per click; and once the cause is gone, try again brings a working frame back.
 await run("an egg render error stays in the egg (1291×808)", DESKTOP, async (tab) => {
   await tab.go("projects/recall/");
   await sleep(800);
   await tab.evaluate(`(() => { const s = Element.prototype.setAttribute; window.__setAttr = s;
-    Element.prototype.setAttribute = function (n, v) { if (n === "aria-label" && String(v).startsWith("ascii egg minigame")) throw new Error("boom"); return s.call(this, n, v); }; })()`);
+    Element.prototype.setAttribute = function (n, v) { if (n === "aria-label" && String(v).startsWith("ascii egg minigame")) { window.__throws = (window.__throws ?? 0) + 1; throw new Error("boom"); } return s.call(this, n, v); }; })()`);
   await tab.key("Escape");
   await sleep(1500);
   const FRAME = `document.querySelector('pre[role="img"]')`;
@@ -4537,7 +4547,7 @@ await run("an egg render error stays in the egg (1291×808)", DESKTOP, async (ta
     frame: !!${FRAME}, panel: !!document.querySelector("[data-egg]"),
     nav: !!document.querySelector("nav"), main: !!document.querySelector("main"),
     route: /something went wrong/.test(document.body.innerText) })`);
-  tab.errors.length = 0;
+  dropBoom(tab);
   check(
     "the frame is replaced by a notice, and the page around it is still there",
     /the egg minigame hit an error/.test(state.alert ?? "") &&
@@ -4554,12 +4564,27 @@ await run("an egg render error stays in the egg (1291×808)", DESKTOP, async (ta
   await tab.click(`document.querySelector("[data-egg]")`);
   await tab.key("Enter");
   await tab.key("Enter");
-  await sleep(2000);
-  const hero = await tab.evaluate(`document.querySelector('[data-sec="0"]').innerText`);
+  // The heating phase lasts seconds; wait for its text rather than a fixed time.
+  const hero =
+    await tab.evaluate(`(async () => { const h = () => document.querySelector('[data-sec="0"]').innerText;
+    for (let t = 0; t < 4000; t += 100) { if (/rolling boil|heating/.test(h())) break;
+      await new Promise((r) => setTimeout(r, 100)); } await new Promise((r) => setTimeout(r, 500)); return h(); })()`);
   check(
     "the round starts with no frame, and its game loop throws nothing",
     /rolling boil|heating/.test(hero) && tab.errors.length === 0,
     { hero: hero.slice(0, 300), errors: tab.errors.map((e) => String(e).slice(0, 160)) },
+  );
+  const TRY = `[...document.querySelectorAll('[role="alert"] button')].find((b) => b.textContent === "try again")`;
+  const before = await tab.evaluate(`window.__throws`);
+  await tab.click(TRY);
+  await sleep(500);
+  const again = await tab.evaluate(`({ alerts: document.querySelectorAll('[role="alert"]').length,
+    frame: !!${FRAME}, throws: window.__throws - ${before} })`);
+  dropBoom(tab);
+  check(
+    "try again while the cause remains shows the notice again, after one attempt",
+    again.alerts === 1 && !again.frame && again.throws >= 1 && again.throws <= 2,
+    again,
   );
   await tab.evaluate(`Element.prototype.setAttribute = window.__setAttr`);
   await tab.click(
