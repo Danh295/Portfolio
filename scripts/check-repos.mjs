@@ -13,7 +13,8 @@
 // - Repos chosen to stay off the site go in the "ignore" map of scripts/repo-check.json
 //   ("owner/name": reason). The decision logic is the pure repoDrift in github-snapshot.mjs.
 //
-// Usage: node scripts/check-repos.mjs   (GITHUB_TOKEN=... for the contributed half)
+// Usage: node scripts/check-repos.mjs   (GITHUB_TOKEN=... for the contributed half; locally
+//   GITHUB_TOKEN=$(gh auth token) also lifts the 60-an-hour unauthenticated limit)
 
 import { readFileSync } from "node:fs";
 import { collectPages, driftReport, repoDrift } from "./github-snapshot.mjs";

@@ -6,6 +6,8 @@
 //   ONLY=smoke               only the cases whose title contains this (no match: exit 2)
 //   CHROME=/path/to/chrome   another Chrome/Chromium binary (default: the macOS app, then
 //                            google-chrome / chromium on PATH)
+//   It refuses to start while another run (or its headless browser) is alive, and warns when
+//   the load average is over 5: both make the timing cases fail at random.
 //
 // No dependencies: a node:http server serves out/ at /Portfolio/ (unknown paths get
 // 404.html, like GitHub Pages), and Chrome is driven over the DevTools protocol with
@@ -15,7 +17,7 @@
 import { spawn, execFileSync } from "node:child_process";
 import { createServer } from "node:http";
 import { existsSync, mkdtempSync, readFileSync, rmSync, statSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { loadavg, tmpdir } from "node:os";
 import { inflateSync } from "node:zlib";
 import { extname, join } from "node:path";
 
@@ -80,6 +82,37 @@ if (!existsSync(join(OUT, "index.html"))) {
   console.error("out/ has no build: run `npm run build` first.");
   process.exit(1);
 }
+
+// Two runs at once (or one left behind by a killed agent) share the CPU, and the timing-sensitive
+// cases then fail at random: a run overlapping a 2-hour orphan pushed the load to ~14 and failed
+// a case that passed alone (2026-11-21). So a run refuses to start beside another one, and warns
+// when the machine is already busy.
+// (This run's own ancestors, such as npm's `sh -c "node scripts/browser-check.mjs"`, don't count.)
+const procs = execFileSync("ps", ["-axo", "pid=,ppid=,command="])
+  .toString()
+  .split("\n")
+  .map((l) => l.trim().match(/^(\d+)\s+(\d+)\s+(.*)$/))
+  .filter(Boolean)
+  .map(([, pid, ppid, cmd]) => ({ pid: Number(pid), ppid: Number(ppid), cmd }));
+const mine = new Set();
+let up = process.pid;
+while (up > 1 && !mine.has(up)) {
+  mine.add(up);
+  up = procs.find((x) => x.pid === up)?.ppid ?? 0;
+}
+const others = procs
+  .filter((x) => !mine.has(x.pid))
+  .filter((x) => /scripts\/browser-check\.mjs|--user-data-dir=\S*browser-check-/.test(x.cmd))
+  .map((x) => x.pid);
+if (others.length) {
+  console.error(
+    `another browser check is running (pids ${others.join(" ")}): wait for it, or stop it with ` +
+      "`pkill -f browser-check`, then run again.",
+  );
+  process.exit(1);
+}
+if (loadavg()[0] > 5)
+  console.warn(`load average is ${loadavg()[0].toFixed(1)}: timing cases may fail at random.`);
 
 /* ---------- static server ---------- */
 
