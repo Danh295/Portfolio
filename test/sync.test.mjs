@@ -201,6 +201,7 @@ const prevSnap = {
   attemptedAt: ISO(OLD),
   reposAt: ISO(OLD),
   activityAt: ISO(OLD),
+  tried: ["me/a"],
   repos: { "me/a": repo(OLD) },
   activity: { kind: "pushes", weeks: WEEKS },
 };
@@ -388,13 +389,44 @@ test("isFresh: a changed set of linked repos skips the 15-minute backoff, not th
   const at = (ms) => new Date(NOW - ms).toISOString();
   const repo = { url: "u", stars: 1, syncedAt: at(7 * 3600e3) };
   const tried = { attemptedAt: at(60e3), reposAt: at(7 * 3600e3), activityAt: at(7 * 3600e3) };
-  const snap = { ...tried, repos: { "Me/Thing": repo } };
+  const snap = { ...tried, tried: ["Me/Thing"], repos: { "Me/Thing": repo } };
   assert.equal(isFresh(snap, NOW), true); // no list: as before
   assert.equal(isFresh(snap, NOW, ["me/thing"]), true); // same set, any case
   assert.equal(isFresh(snap, NOW, ["Me/Thing", "Me/New"]), false); // a repo was linked
   assert.equal(isFresh(snap, NOW, []), false); // a repo was unlinked
   const verified = { ...snap, reposAt: at(3600e3), activityAt: at(3600e3) };
   assert.equal(isFresh(verified, NOW, ["Me/Thing", "Me/New"]), true); // verified rule stays
+});
+
+// The 15-minute rule compares the links with what the last run asked for, not with what came
+// back: a repo that answered 404, or a new one fetched while offline, is in `tried` but not in
+// `repos`, and used to make every dev start rerun the whole sync.
+test("isFresh: the 15-minute backoff holds when a linked repo 404s or failed to fetch", () => {
+  const HOUR = 3600e3;
+  const at = { prev: { ...prevSnap, activityAt: ISO(NOW - 7 * HOUR) } };
+  const list = ["me/a", "me/gone"];
+  const gone = run({ ...at, list, results: [ok({ stars: 1 }), bad(404)], now: NOW - 60e3 });
+  assert.deepEqual(Object.keys(gone.repos), ["me/a"], "the 404 is dropped");
+  assert.equal(isFresh(gone, NOW, list), true, "tried a minute ago: back off");
+  const offline = run({ ...at, list, results: [bad(undefined), bad(undefined)], now: NOW - 60e3 });
+  assert.equal(isFresh(offline, NOW, list), true, "a new link fetched offline backs off too");
+  assert.equal(isFresh(gone, NOW, ["me/a"]), false, "a link removed since the try");
+  assert.equal(isFresh(gone, NOW, [...list, "me/new"]), false, "a link added since the try");
+  assert.equal(isFresh(gone, NOW + 20 * 60e3, list), false, "past 15 minutes it syncs again");
+  assert.equal(isFresh({ ...gone, tried: null }, NOW, list), false, "an old file: no backoff");
+});
+
+test("sanitizeSnapshot: tried is kept when it is a list of names, else null", () => {
+  assert.deepEqual(sanitizeSnapshot(prevSnap, "me").tried, ["me/a"]);
+  for (const tried of [undefined, null, "me/a", [1], [null], {}])
+    assert.equal(sanitizeSnapshot({ ...prevSnap, tried }, "me").tried, null, String(tried));
+  assert.equal(emptySnapshot("me").tried, null);
+});
+
+test("sanitizeSnapshot: a snapshot the sync just wrote reads back exactly, so it stays clean", () => {
+  const s = run({ list: ["me/a", "me/gone"], results: [ok(repo(NOW)), bad(404)] });
+  assert.deepEqual(s.tried, ["me/a", "me/gone"]);
+  assert.equal(JSON.stringify(sanitizeSnapshot(s, "me")), JSON.stringify(s));
 });
 
 test("repairFor: what a failed sync writes over the file on disk", () => {

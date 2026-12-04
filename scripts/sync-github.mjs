@@ -2,12 +2,14 @@
 // fully static pages). Runs before `next build` and `next dev` (package.json).
 //
 // Writes src/data/github.generated.json (gitignored), atomically (a temp file, then a rename):
-//   { user, attemptedAt, reposAt, activityAt,
+//   { user, attemptedAt, reposAt, activityAt, tried: ["owner/name", ...],
 //     repos: { "owner/name": { pushedAt, stars, language, url, syncedAt } },
 //     activity: { kind: "contributions" | "pushes", weeks: [12 numbers] } | null }
 // `attemptedAt` is the last run, whatever came of it. `reposAt` (the oldest repo record's
 // `syncedAt`) and `activityAt` are when each was last really fetched; a record kept from the
 // cache keeps its old time, so the UI and `--if-stale` only call fetched data "synced".
+// `tried` is the repos that run asked for, so `--if-stale` can tell a changed link set from a
+// repo that answered 404 or failed to fetch.
 //
 // - Repos are the GitHub links in src/data/projects.js, read as data (src/lib/githubUrl.mjs).
 // - Activity uses the GraphQL contribution calendar when GITHUB_TOKEN is set (CI), and

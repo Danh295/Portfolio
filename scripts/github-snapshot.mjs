@@ -49,6 +49,7 @@ const lower = (s) => s.toLowerCase();
 const isObj = (x) => x !== null && typeof x === "object" && !Array.isArray(x);
 const isTime = (x) => typeof x === "string" && Number.isFinite(Date.parse(x));
 const timeOr = (x) => (isTime(x) ? x : null);
+const namesOr = (x) => (Array.isArray(x) && x.every((n) => typeof n === "string") ? x : null);
 const goodRepo = (r) =>
   isObj(r) &&
   typeof r.url === "string" &&
@@ -72,7 +73,8 @@ const oldest = (repos) => {
  * isn't one: not an object, another user's, or without a `repos` map. Inside, a bad repo record,
  * a bad activity (not 12 finite counts) or a bad time is dropped on its own, so a half-broken
  * cache still keeps what is good. `reposAt` is recomputed from the records, never taken from the
- * file. An old snapshot with one `syncedAt` has no verified times.
+ * file. An old snapshot with one `syncedAt` has no verified times, and one without `tried` (or
+ * with a bad one) has null there.
  */
 export function sanitizeSnapshot(raw, user) {
   if (!isObj(raw) || raw.user !== user || !isObj(raw.repos)) return null;
@@ -84,6 +86,7 @@ export function sanitizeSnapshot(raw, user) {
     attemptedAt: timeOr(raw.attemptedAt),
     reposAt: oldest(repos), // derived from the records, never trusted from the file
     activityAt: timeOr(raw.activityAt),
+    tried: namesOr(raw.tried),
     repos,
     activity: goodActivity(raw.activity) ? raw.activity : null,
   };
@@ -94,7 +97,8 @@ export function sanitizeSnapshot(raw, user) {
  * what was fetched just now ({ kind, weeks }) or null when it failed, in which case the cached
  * one stays. Verified times only move for what was really fetched: `reposAt` is the oldest
  * record (a kept one drags it back), `activityAt` the activity's own fetch; `attemptedAt` is
- * this run, whatever came of it. `prev` must already be sanitized (or null).
+ * this run, whatever came of it, and `tried` the repos it asked for (`list`), whatever came back.
+ * `prev` must already be sanitized (or null).
  */
 export function mergeSnapshot({ prev, user, list, results, activity, now = Date.now() }) {
   const { repos } = mergeRepos(list, results, prev?.repos, now);
@@ -104,13 +108,14 @@ export function mergeSnapshot({ prev, user, list, results, activity, now = Date.
     attemptedAt: at,
     reposAt: oldest(repos),
     activityAt: activity ? at : (prev?.activityAt ?? null),
+    tried: [...list],
     repos,
     activity: activity ?? prev?.activity ?? null,
   };
 }
 
-const sameRepos = (repos, linked) => {
-  const have = new Set(Object.keys(repos).map(lower)),
+const sameRepos = (tried, linked) => {
+  const have = new Set(tried.map(lower)),
     want = new Set(linked.map(lower));
   return have.size === want.size && [...want].every((k) => have.has(k));
 };
@@ -122,11 +127,12 @@ const RETRY_MS = 15 * 60 * 1000;
  * Whether `--if-stale` can skip the sync: both the repos and the activity were verified within
  * 6 hours, or a run tried within 15 minutes (so a dead network doesn't make every dev start
  * wait out the timeouts again). A time in the future never counts. When `linked` (the repos the
- * projects link now) is given and the cached repos are a different set (any case), the 15-minute
- * rule doesn't apply, so a changed link set isn't skipped on a recent attempt alone. The 6 hour
- * rule is unchanged: a link added within 6 hours of a verified sync waits for `--if-stale` to
- * pass that mark, or for a plain `npm run sync`. A linked repo GitHub never returns (a 404, or a
- * new one whose fetch failed) keeps the sets different, so that sync skips the 15-minute rule.
+ * projects link now) is given and isn't the set the last run tried (`tried`, any case; null in a
+ * snapshot from before it was kept), the 15-minute rule doesn't apply, so a changed link set
+ * isn't skipped on a recent attempt alone. `tried` is what was asked for, not what came back, so
+ * a repo that answered 404 or failed to fetch still backs off. The 6 hour rule is unchanged: a
+ * link added within 6 hours of a verified sync waits for `--if-stale` to pass that mark, or for
+ * a plain `npm run sync`.
  */
 export function isFresh(snap, now = Date.now(), linked = null) {
   const within = (iso, ms) => {
@@ -134,7 +140,8 @@ export function isFresh(snap, now = Date.now(), linked = null) {
     return Number.isFinite(age) && age >= 0 && age < ms;
   };
   if (!snap) return false;
-  if (within(snap.attemptedAt, RETRY_MS) && (!linked || sameRepos(snap.repos, linked))) return true;
+  const sameTry = !linked || (Array.isArray(snap.tried) && sameRepos(snap.tried, linked));
+  if (within(snap.attemptedAt, RETRY_MS) && sameTry) return true;
   return within(snap.reposAt, STALE_MS) && within(snap.activityAt, STALE_MS);
 }
 
@@ -236,6 +243,7 @@ export const emptySnapshot = (user) => ({
   attemptedAt: null,
   reposAt: null,
   activityAt: null,
+  tried: null,
   repos: {},
   activity: null,
 });
