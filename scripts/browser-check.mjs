@@ -4893,7 +4893,8 @@ await run(
 );
 
 // The other branch: pulling the eggs with that card still up (Enter puts it away and moves the
-// round on in one go) is proceeding, not dismissing, so focus stays off the chip.
+// round on in one go) is proceeding, not dismissing, so focus stays off the chip. Enter during the
+// simmer has nothing to proceed to: it only puts the card away, and focus goes back to the chip.
 await run(
   "pulling the eggs with the rules card up leaves focus off the rules chip (1291×808)",
   DESKTOP,
@@ -4904,6 +4905,18 @@ await run(
     await tab.key("x");
     await sleep(300);
     await tab.evaluate(`document.activeElement.blur()`);
+    await tab.key("i");
+    await sleep(300);
+    await tab.key("Enter");
+    await sleep(300);
+    const simmer = await tab.evaluate(
+      `({ ...${RULES_STATE}, pull: !!document.querySelector("[data-egg]") })`,
+    );
+    check(
+      "Enter during the simmer only puts the card away, and focus goes back to the chip",
+      !simmer.open && !simmer.pull && simmer.focusOnChip,
+      simmer,
+    );
     await tab.key("i");
     await sleep(300);
     const cooking = await tab.evaluate(`(async () => {
