@@ -4839,8 +4839,10 @@ await run(
   },
 );
 
+// Esc on the first-round card resets the egg (stage 0 → 0), a dismissal, so focus comes back.
 // The rules card opened mid-round stays up while the round moves on by itself (the simmer turns
-// into the cook, stage 1 → 2, ~4.3 s in). Dismissing it then must still hand focus back rather than
+// into the cook, stage 1 → 2, 4.3 s in: SIMMER_MS + ROLL_MS + ROLL_HOLD_MS + READY_MS +
+// START_HOLD_MS in useEggGame.js). Dismissing it then must still hand focus back rather than
 // leave it on body, and Enter must still pull the eggs (focus put back isn't Tab focus).
 await run(
   "dismissing the rules card after the round moved on returns focus (1291×808)",
@@ -4849,7 +4851,15 @@ await run(
     await tab.go("#home");
     await tab.click(`document.querySelector("[data-egg]")`);
     await sleep(500);
-    await tab.key("x");
+    await tab.key("Escape");
+    await sleep(300);
+    const reset = await tab.evaluate(RULES_STATE);
+    check(
+      "Esc on the first-round card puts it away and focus goes to the chip",
+      !reset.open && reset.focusOnChip,
+      reset,
+    );
+    await tab.click(`document.querySelector("[data-egg]")`);
     await sleep(300);
     await tab.evaluate(`document.activeElement.blur()`);
     await tab.key("i");

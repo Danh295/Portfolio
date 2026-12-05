@@ -47,8 +47,10 @@ export default function Hero({
   // away and moves the stage in the same commit, and leaves focus alone; a dismissal never moves
   // it then (a reset from the first-round card stays at 0), even when the round moved on by
   // itself while the card was up. So the cleanup compares the stage now with the last one
-  // committed while the card was up. The layout effect lands before the effect's cleanup runs,
-  // so both refs are current there.
+  // committed while the card was up. Enter with nothing to proceed to (the simmer, the ice bath)
+  // only puts the card away, so focus goes back; put-back focus isn't Tab focus, so Enter still
+  // reaches the egg. The layout effect lands before the effect's cleanup runs, so both refs are
+  // current there.
   const stageNow = useRef(view.stage),
     stageShown = useRef(view.stage);
   useLayoutEffect(() => {
