@@ -4839,6 +4839,84 @@ await run(
   },
 );
 
+// The rules card opened mid-round stays up while the round moves on by itself (the simmer turns
+// into the cook, stage 1 → 2, ~4.3 s in). Dismissing it then must still hand focus back rather than
+// leave it on body, and Enter must still pull the eggs (focus put back isn't Tab focus).
+await run(
+  "dismissing the rules card after the round moved on returns focus (1291×808)",
+  DESKTOP,
+  async (tab) => {
+    await tab.go("#home");
+    await tab.click(`document.querySelector("[data-egg]")`);
+    await sleep(500);
+    await tab.key("x");
+    await sleep(300);
+    await tab.evaluate(`document.activeElement.blur()`);
+    await tab.key("i");
+    await sleep(300);
+    const opened = await tab.evaluate(RULES_STATE);
+    check("[i] opens the card during the simmer", opened.open && opened.focusInCard, opened);
+    const cooking = await tab.evaluate(`(async () => {
+      for (const t0 = performance.now(); performance.now() - t0 < 8000; ) {
+        if (document.querySelector("[data-egg]")) return true;
+        await new Promise((r) => setTimeout(r, 50));
+      }
+      return false;
+    })()`);
+    check("the round moves on to the cook with the card up", cooking);
+    await tab.key("Escape");
+    await sleep(300);
+    const esc = await tab.evaluate(`(() => ({ ...${RULES_STATE},
+      active: document.activeElement === document.body ? "body" : document.activeElement?.outerHTML.slice(0, 60) }))()`);
+    check(
+      "Esc closes it and focus goes back to the chip, not body",
+      !esc.open && esc.focusOnChip,
+      esc,
+    );
+    await tab.key("Enter");
+    await sleep(300);
+    const pulled = await tab.evaluate(
+      `({ card: !!${RULES}, pull: !!document.querySelector("[data-egg]") })`,
+    );
+    check("Enter still pulls the eggs (the card stays shut)", !pulled.card && !pulled.pull, pulled);
+  },
+);
+
+// The other branch: pulling the eggs with that card still up (Enter puts it away and moves the
+// round on in one go) is proceeding, not dismissing, so focus stays off the chip.
+await run(
+  "pulling the eggs with the rules card up leaves focus off the rules chip (1291×808)",
+  DESKTOP,
+  async (tab) => {
+    await tab.go("#home");
+    await tab.click(`document.querySelector("[data-egg]")`);
+    await sleep(500);
+    await tab.key("x");
+    await sleep(300);
+    await tab.evaluate(`document.activeElement.blur()`);
+    await tab.key("i");
+    await sleep(300);
+    const cooking = await tab.evaluate(`(async () => {
+      for (const t0 = performance.now(); performance.now() - t0 < 8000; ) {
+        if (document.querySelector("[data-egg]")) return !!${RULES};
+        await new Promise((r) => setTimeout(r, 50));
+      }
+      return false;
+    })()`);
+    check("the round reaches the cook with the card up", cooking);
+    await tab.key("Enter");
+    await sleep(300);
+    const after = await tab.evaluate(
+      `({ ...${RULES_STATE}, pull: !!document.querySelector("[data-egg]") })`,
+    );
+    check(
+      "Enter puts the card away, pulls the eggs and leaves the chip unfocused",
+      !after.open && !after.pull && !after.focusOnChip,
+      after,
+    );
+  },
+);
+
 /* ---------- project media ---------- */
 
 // A project's pictures sit under its bullets behind an ASCII cover (a canvas over the <picture>)

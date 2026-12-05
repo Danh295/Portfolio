@@ -43,20 +43,24 @@ export default function Hero({
   // The rules card takes focus while it's up, so screen readers read the rules (and its keys
   // still work: they go to the page's handler). When it goes away and focus has nowhere to be
   // (the card was the focus), it goes back to what had it, or to the rules chip: only when it
-  // was dismissed. Proceeding into the game (the stage moved on since it opened) leaves focus
-  // alone, so Enter/Space still reach the page instead of the chip button. The layout effect
-  // lands before the effect and its cleanup run, so the ref is current in both.
-  const stageNow = useRef(view.stage);
+  // was dismissed. Proceeding (proceed, or pulling the eggs with the card up) puts the card
+  // away and moves the stage in the same commit, and leaves focus alone; a dismissal never moves
+  // it then (a reset from the first-round card stays at 0), even when the round moved on by
+  // itself while the card was up. So the cleanup compares the stage now with the last one
+  // committed while the card was up. The layout effect lands before the effect's cleanup runs,
+  // so both refs are current there.
+  const stageNow = useRef(view.stage),
+    stageShown = useRef(view.stage);
   useLayoutEffect(() => {
     stageNow.current = view.stage;
-  }, [view.stage]);
+    if (rulesUp) stageShown.current = view.stage;
+  }, [view.stage, rulesUp]);
   useEffect(() => {
     if (!rulesUp) return;
-    const from = document.activeElement,
-      openedAt = stageNow.current;
+    const from = document.activeElement;
     rulesRef.current?.focus({ preventScroll: true, focusVisible: false });
     return () => {
-      if (stageNow.current !== openedAt) return;
+      if (stageNow.current !== stageShown.current) return;
       if (document.activeElement && document.activeElement !== document.body) return;
       const back =
         from?.isConnected && from !== document.body
