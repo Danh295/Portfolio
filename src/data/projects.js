@@ -44,6 +44,31 @@ export const projects = [
     media: [{ private: "an internal tool built for the city of waterloo, so no screenshots" }],
   },
   {
+    slug: "foldaway",
+    title: "foldaway",
+    category: "personal",
+    org: "personal project",
+    role: "solo",
+    context: "command-line tools, macOS, safe file handling",
+    timeline: "nov 2026 – present",
+    year: "2026",
+    purpose:
+      "a macOS command-line tool that tidies your Downloads folder once you're done with each file, shows you what it moved, and puts anything back",
+    bullets: [
+      "wrote it in C++20: rules in a small TOML file say which files go where, and a file moves only once it has sat idle for a while (24 hours by default, counted from when it was added, changed or last opened), so it never takes something you're still using",
+      "made it careful with your files: it only renames, never deletes or overwrites (the kernel refuses a move onto a taken name, so a clash gets a counter instead), never copies across disks, and skips anything still downloading",
+      "every run that moves files leaves a receipt in a SQLite database: undo puts a run's files back, why says which rule moved a file, and fix moves a misfiled one where it belongs and can remember that as a new rule",
+      "saves each move as planned before making it, so if the program is killed mid-run, the next command works out what really happened and flags anything it can't explain for review instead of guessing",
+      "wrote 419 GoogleTest tests, most of which run the real program in a throwaway home folder, some killing it at a chosen moment mid-move; CI builds with sanitizers on macOS, and a second job installs, tests and audits the Homebrew formula",
+      "released v0.1.0 through my own Homebrew tap, which builds it from source and runs it every 30 minutes as a background service",
+    ],
+    tags: ["C++", "CMake", "SQLite", "CLI11", "toml++", "GoogleTest", "Homebrew", "macOS"],
+    links: [
+      { label: "GitHub", href: repoUrl("foldaway") },
+      { label: "Homebrew tap", href: repoUrl("homebrew-foldaway") },
+    ],
+  },
+  {
     slug: "ai-room-editor",
     title: "ai room editor",
     category: "personal",
