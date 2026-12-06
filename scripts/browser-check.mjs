@@ -2144,9 +2144,15 @@ await run(
     await sleep(1800);
     const st =
       await tab.evaluate(`({ nav: document.querySelector('nav [data-key][aria-current="true"]')?.dataset.key,
-    sec: document.querySelector("#skills").getBoundingClientRect().top, y: scrollY,
-    focus: document.activeElement.dataset.row ?? document.activeElement.tagName })`);
-    check("skills is the active section and on screen", st.nav === "3" && st.sec < 200, st);
+    sec: document.querySelector("#skills")?.getBoundingClientRect().top ?? null, y: scrollY,
+    path: location.pathname, focus: document.activeElement.dataset.row ?? document.activeElement.tagName })`);
+    // sec is null when #skills isn't on the page: this case once threw there under load
+    // (2026-11-21) and didn't reproduce since (2026-12-06), so it now reports where it was.
+    check(
+      "skills is the active section and on screen",
+      st.nav === "3" && st.sec !== null && st.sec < 200,
+      st,
+    );
   },
 );
 
