@@ -177,6 +177,7 @@ test("egg selected: Enter/Space play it (once), unless a link or button was reac
   assert.deepEqual(egg({ key: "Enter" }), plays);
   assert.deepEqual(egg({ key: " " }), plays);
   assert.deepEqual(egg({ key: "Enter", onButton: true }), plays, "focus a click left");
+  assert.deepEqual(egg({ key: " ", onButton: true }), plays, "Space too: put-back focus");
   assert.deepEqual(egg({ key: " ", repeat: true }), { prevent: true }, "held: once");
   assert.equal(egg({ key: "Enter", onButton: true, tabFocused: true }), null, "Tab wins");
   assert.deepEqual(egg({ key: "Enter", eggOnScreen: false }), {
