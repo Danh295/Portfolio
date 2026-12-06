@@ -128,11 +128,9 @@ const RETRY_MS = 15 * 60 * 1000;
  * 6 hours, or a run tried within 15 minutes (so a dead network doesn't make every dev start
  * wait out the timeouts again). A time in the future never counts. When `linked` (the repos the
  * projects link now) is given and isn't the set the last run tried (`tried`, any case; null in a
- * snapshot from before it was kept), the 15-minute rule doesn't apply, so a changed link set
- * isn't skipped on a recent attempt alone. `tried` is what was asked for, not what came back, so
- * a repo that answered 404 or failed to fetch still backs off. The 6 hour rule is unchanged: a
- * link added within 6 hours of a verified sync waits for `--if-stale` to pass that mark, or for
- * a plain `npm run sync`.
+ * snapshot from before it was kept), neither rule applies: a link added or removed since syncs on
+ * the next dev start instead of waiting out the 6 hours. `tried` is what was asked for, not what
+ * came back, so a repo that answered 404 or failed to fetch still backs off.
  */
 export function isFresh(snap, now = Date.now(), linked = null) {
   const within = (iso, ms) => {
@@ -140,8 +138,8 @@ export function isFresh(snap, now = Date.now(), linked = null) {
     return Number.isFinite(age) && age >= 0 && age < ms;
   };
   if (!snap) return false;
-  const sameTry = !linked || (Array.isArray(snap.tried) && sameRepos(snap.tried, linked));
-  if (within(snap.attemptedAt, RETRY_MS) && sameTry) return true;
+  if (linked && !(Array.isArray(snap.tried) && sameRepos(snap.tried, linked))) return false;
+  if (within(snap.attemptedAt, RETRY_MS)) return true;
   return within(snap.reposAt, STALE_MS) && within(snap.activityAt, STALE_MS);
 }
 

@@ -385,7 +385,7 @@ test("repoDrift: an incomplete scan is not ok even with nothing else to report",
   assert.equal(drift({ owned: [] }).ok, true);
 });
 
-test("isFresh: a changed set of linked repos skips the 15-minute backoff, not the 6 hour rule", () => {
+test("isFresh: a changed set of linked repos is never fresh, verified or backing off", () => {
   const at = (ms) => new Date(NOW - ms).toISOString();
   const repo = { url: "u", stars: 1, syncedAt: at(7 * 3600e3) };
   const tried = { attemptedAt: at(60e3), reposAt: at(7 * 3600e3), activityAt: at(7 * 3600e3) };
@@ -395,7 +395,9 @@ test("isFresh: a changed set of linked repos skips the 15-minute backoff, not th
   assert.equal(isFresh(snap, NOW, ["Me/Thing", "Me/New"]), false); // a repo was linked
   assert.equal(isFresh(snap, NOW, []), false); // a repo was unlinked
   const verified = { ...snap, reposAt: at(3600e3), activityAt: at(3600e3) };
-  assert.equal(isFresh(verified, NOW, ["Me/Thing", "Me/New"]), true); // verified rule stays
+  assert.equal(isFresh(verified, NOW), true); // no list: the 6 hour rule as before
+  assert.equal(isFresh(verified, NOW, ["me/thing"]), true); // same set: verified, skip
+  assert.equal(isFresh(verified, NOW, ["Me/Thing", "Me/New"]), false); // a new link syncs now
 });
 
 // The 15-minute rule compares the links with what the last run asked for, not with what came

@@ -22,7 +22,7 @@
 //   written), and the UI hides whatever is missing. Never fakes data. A repo GitHub says
 //   is gone (404) is dropped instead of kept forever.
 //
-// Usage: node scripts/sync-github.mjs [--if-stale]   (--if-stale: skip if < 6h old)
+// Usage: node scripts/sync-github.mjs [--if-stale]   (--if-stale: skip if < 6h old, same links)
 
 import { readFileSync, renameSync, unlinkSync, writeFileSync } from "node:fs";
 import {
