@@ -9,7 +9,7 @@
     "dev": "next dev",
     "predev": "node scripts/sync-github.mjs --if-stale",
     "build": "next build",
-    "prebuild": "npm ls --depth=0 >/dev/null 2>&1 || { echo \"node_modules does not match package-lock.json: run npm ci (npm ls shows what differs)\" >&2; exit 1; }; node scripts/sync-github.mjs",
+    "prebuild": "npm ls --depth=0 >/dev/null || { echo \"npm ls found the problem above; if node_modules is out of date, run npm ci\" >&2; exit 1; }; node scripts/sync-github.mjs",
     "sync": "node scripts/sync-github.mjs",
     "lint": "eslint . --max-warnings 0",
     "test": "node --import ./test/register.mjs --test \"test/**/*.test.mjs\"",
