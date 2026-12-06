@@ -4113,7 +4113,17 @@ async function nativeCursorAt(tab, sel) {
   })()`);
 }
 
+// Waits out the intro: its overlay (a full-screen <pre>) covers the page while it plays, so a
+// pointer moved then lands on the overlay, not the spot. Under load it outlasts a fixed wait
+// (the terminal case's button read as an arrow 2.5s after a reload, 2026-12-06).
+const introGone = (tab) =>
+  tab.evaluate(`(async () => { for (let t = 0; t < 12000; t += 100) {
+    const h = document.documentElement;
+    if (!h.classList.contains("boot-intro") && !h.dataset.loading) return true;
+    await new Promise((r) => setTimeout(r, 100)); } return false; })()`);
+
 async function checkNativeCursor(tab, spots, where) {
+  check(`${where}: the intro is over before the pointer moves`, await introGone(tab));
   const bad = [],
     missing = [];
   for (const s of spots) {
