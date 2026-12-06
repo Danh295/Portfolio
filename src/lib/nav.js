@@ -88,3 +88,7 @@ export function keepAligned(el, { smooth = false, ms = 1500 } = {}) {
 // Moves focus for screen readers without scrolling or a focus ring (keyboard users still
 // see the inverted selection).
 export const focusQuiet = (el) => el?.focus({ preventScroll: true, focusVisible: false });
+
+/** Focus fell to the page while the keyboard drives it (`html.kbd`), not after a click or tap. */
+export const lostKeyboardFocus = () =>
+  document.activeElement === document.body && document.documentElement.classList.contains("kbd");

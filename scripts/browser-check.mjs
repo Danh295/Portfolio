@@ -4481,9 +4481,8 @@ await run("a shell render error stays in the shell (1291×808)", DESKTOP, async 
   // The shell's input had focus; it goes to the notice, not to the page.
   const lost = await tab.evaluate(FOCUS_AT);
   check("focus moves onto the notice", lost === "alert", { lost });
-  await tab.click(
-    `[...document.querySelectorAll('[role="alert"] button')].find((b) => b.textContent === "try again")`,
-  );
+  // The notice's first button (try again) has focus; Enter presses it.
+  await tab.key("Enter");
   await sleep(400);
   const retried = await tab.evaluate(FOCUS_AT);
   tab.errors.length = 0;
@@ -4545,9 +4544,7 @@ await run(
     const lost = await tab.evaluate(FOCUS_AT);
     check("focus moves onto the notice", lost === "alert", { lost });
     await tab.evaluate(`Array.prototype.join = window.__join`);
-    await tab.click(
-      `[...document.querySelectorAll('[role="alert"] button')].find((b) => b.textContent === "try again")`,
-    );
+    await tab.key("Enter");
     await sleep(500);
     const recovered = await tab.evaluate(`({ at: ${FOCUS_AT},
       prompt: document.activeElement === document.querySelector('[data-mode="term"] input') })`);
@@ -4640,13 +4637,20 @@ await run("an egg render error stays in the egg (1291×808)", DESKTOP, async (ta
     again,
   );
   const retried = await tab.evaluate(FOCUS_AT);
-  check("its try again button's focus moves onto the new notice", retried === "alert", {
-    retried,
-  });
-  await tab.evaluate(`Element.prototype.setAttribute = window.__setAttr`);
-  await tab.click(
-    `[...document.querySelectorAll('[role="alert"] button')].find((b) => b.textContent === "try again")`,
+  check(
+    "a click on try again leaves focus alone, not moved onto the new notice",
+    retried === "BODY",
+    {
+      retried,
+    },
   );
+  await tab.evaluate(`Element.prototype.setAttribute = window.__setAttr`);
+  // Pressed from the keyboard this time, so focus is put back in the hero. Reached with Tab, as a
+  // keyboard user would: the egg is selected, and Enter on a button focused any other way plays
+  // the egg (the router leaves Enter to a button only when Tab put focus there).
+  for (let i = 0; i < 80 && !(await tab.evaluate(`document.activeElement === ${TRY}`)); i++)
+    await tab.key("Tab");
+  await tab.key("Enter");
   await sleep(800);
   const back = await tab.evaluate(`({ frame: !!${FRAME},
     text: (${FRAME}?.textContent ?? "").trim().length,
@@ -4656,8 +4660,8 @@ await run("an egg render error stays in the egg (1291×808)", DESKTOP, async (ta
     back.frame && back.text > 0 && !back.alert,
     back,
   );
-  const recovered = await tab.evaluate(FOCUS_AT);
-  check("focus lands in the hero, not on the page", recovered !== "BODY", { recovered });
+  const recovered = await tab.evaluate(`document.activeElement?.matches("h1[data-head]")`);
+  check("try again from the keyboard puts focus on the hero's heading", recovered);
 });
 
 await run(
