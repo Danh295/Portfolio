@@ -1120,6 +1120,7 @@ export default function App({ initialView = null }) {
             </div>
             {termOpen && (
               <Isolate
+                onRecover={() => focusQuiet(embedInputRef.current)}
                 fallback={
                   <Fallback
                     what="the embedded shell"
@@ -1166,6 +1167,7 @@ export default function App({ initialView = null }) {
           </>
         ) : (
           <Isolate
+            onRecover={() => focusQuiet(termInputRef.current)}
             fallback={
               <Fallback
                 what="terminal mode"

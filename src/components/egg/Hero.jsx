@@ -6,6 +6,7 @@ import Hint, { KeyLabel, TouchText } from "@/components/Hint";
 import { homeContent } from "@/data/home";
 import { usePlayed, useTextFx } from "@/lib/useTextFx";
 import { EGG_PX } from "@/lib/egg/grid";
+import { focusQuiet } from "@/lib/nav";
 import EggCanvas from "./EggCanvas";
 import Isolate from "@/components/Isolate";
 import Fallback from "@/components/Fallback";
@@ -194,7 +195,10 @@ export default function Hero({
         <div ref={stageRef} className={styles.stage}>
           <div className={styles.fit}>
             <div className={styles.scaled}>
-              <Isolate fallback={<Fallback what="the egg minigame" />}>
+              <Isolate
+                onRecover={() => focusQuiet(h1.current)}
+                fallback={<Fallback what="the egg minigame" />}
+              >
                 <EggCanvas
                   preRef={preRef}
                   fxRef={fxRef}

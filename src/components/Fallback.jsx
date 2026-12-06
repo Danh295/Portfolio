@@ -1,3 +1,7 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+import { focusQuiet } from "@/lib/nav";
 import styles from "./Fallback.module.css";
 
 /**
@@ -5,10 +9,16 @@ import styles from "./Fallback.module.css";
  * an `action` ({ label, onClick }) that puts the part away, when there is one.
  * `onRetry` (given by Isolate) adds a "try again" that renders the part afresh.
  * `floating` pins it above the bottom bar (the shell panel floats over the page).
+ * When the failed part took focus with it (focus is left on the page), the notice's first button
+ * takes it, so a keyboard user keeps their place; focus elsewhere is left alone.
  */
 export default function Fallback({ what, action, onRetry, floating = false }) {
+  const box = useRef(null);
+  useEffect(() => {
+    if (document.activeElement === document.body) focusQuiet(box.current?.querySelector("button"));
+  }, []);
   return (
-    <div role="alert" className={floating ? styles.floating : styles.box}>
+    <div ref={box} role="alert" className={floating ? styles.floating : styles.box}>
       <span>{what} hit an error and was put away.</span>
       {onRetry && (
         <button type="button" className={styles.action} onClick={onRetry}>

@@ -4440,6 +4440,13 @@ for (const [label, setup, want] of [
 // error page, which has the way home, the resume and the contact link. The failures are made by
 // poisoning an array method the render uses, since the app has no crash switch. The errors React
 // reports for them are expected, so they are cleared before "no console errors".
+// Where focus is: "alert" inside a boundary's notice, else the focused element's tag and its
+// data-*/aria-label hints (so a lost focus reads "BODY").
+const FOCUS_AT = `(() => { const a = document.activeElement;
+  if (!a || a === document.body) return "BODY";
+  if (a.closest('[role="alert"]')) return "alert";
+  return a.tagName + (a.getAttribute("aria-label") ? ":" + a.getAttribute("aria-label") : ""); })()`;
+
 await run("a shell render error stays in the shell (1291×808)", DESKTOP, async (tab) => {
   await tab.go("#home");
   await tab.key("`");
@@ -4465,6 +4472,18 @@ await run("a shell render error stays in the shell (1291×808)", DESKTOP, async 
       !state.route,
     state,
   );
+  // The shell's input had focus; it goes to the notice, not to the page.
+  const lost = await tab.evaluate(FOCUS_AT);
+  check("focus moves onto the notice", lost === "alert", { lost });
+  await tab.click(
+    `[...document.querySelectorAll('[role="alert"] button')].find((b) => b.textContent === "try again")`,
+  );
+  await sleep(400);
+  const retried = await tab.evaluate(FOCUS_AT);
+  tab.errors.length = 0;
+  check("try again with the cause still there leaves focus on the notice", retried === "alert", {
+    retried,
+  });
   await tab.click(
     `[...document.querySelectorAll('[role="alert"] button')].find((b) => b.textContent === "close")`,
   );
@@ -4473,6 +4492,10 @@ await run("a shell render error stays in the shell (1291×808)", DESKTOP, async 
     "its close button puts the notice away",
     !!state.alert && !(await tab.evaluate(`!!document.querySelector('[role="alert"]')`)),
   );
+  const closed = await tab.evaluate(FOCUS_AT);
+  check("closing the notice leaves focus somewhere, not on the page", closed !== "BODY", {
+    closed,
+  });
 });
 
 // Drops only the errors a poisoned built-in caused ("boom"), so any other error in the case
@@ -4513,6 +4536,30 @@ await run(
       /terminal mode hit an error/.test(state.alert ?? "") && !state.route,
       state,
     );
+    const lost = await tab.evaluate(FOCUS_AT);
+    check("focus moves onto the notice", lost === "alert", { lost });
+    await tab.evaluate(`Array.prototype.join = window.__join`);
+    await tab.click(
+      `[...document.querySelectorAll('[role="alert"] button')].find((b) => b.textContent === "try again")`,
+    );
+    await sleep(500);
+    const recovered = await tab.evaluate(`({ at: ${FOCUS_AT},
+      prompt: document.activeElement === document.querySelector('[data-mode="term"] input') })`);
+    check(
+      "try again once the cause is gone brings terminal mode back with focus on its prompt",
+      recovered.prompt,
+      recovered,
+    );
+    // Back to the notice, to try its way back to the gui: home, then into projects again.
+    await tab.send("Input.insertText", { text: "cd .." });
+    await tab.key("Enter");
+    await sleep(300);
+    await tab.evaluate(`(() => { const j = window.__join;
+    Array.prototype.join = function (...a) { if (this[0] === "projects" && this.length === 1) throw new Error("boom"); return j.apply(this, a); }; })()`);
+    await tab.send("Input.insertText", { text: "cd projects" });
+    await tab.key("Enter");
+    await sleep(500);
+    dropBoom(tab);
     await tab.evaluate(`Array.prototype.join = window.__join`);
     await tab.click(
       `[...document.querySelectorAll('[role="alert"] button')].find((b) => b.textContent === "back to gui")`,
@@ -4586,6 +4633,10 @@ await run("an egg render error stays in the egg (1291×808)", DESKTOP, async (ta
     again.alerts === 1 && !again.frame && again.throws >= 1 && again.throws <= 2,
     again,
   );
+  const retried = await tab.evaluate(FOCUS_AT);
+  check("its try again button's focus moves onto the new notice", retried === "alert", {
+    retried,
+  });
   await tab.evaluate(`Element.prototype.setAttribute = window.__setAttr`);
   await tab.click(
     `[...document.querySelectorAll('[role="alert"] button')].find((b) => b.textContent === "try again")`,
@@ -4599,6 +4650,8 @@ await run("an egg render error stays in the egg (1291×808)", DESKTOP, async (ta
     back.frame && back.text > 0 && !back.alert,
     back,
   );
+  const recovered = await tab.evaluate(FOCUS_AT);
+  check("focus lands in the hero, not on the page", recovered !== "BODY", { recovered });
 });
 
 await run(
