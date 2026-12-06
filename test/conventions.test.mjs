@@ -45,7 +45,11 @@ test("every :hover rule is gated on html:not(.kbd)", () => {
 // hook, silently; fix what the rule reports instead.
 function hooksDisables(src) {
   const comments = src.match(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g) ?? [];
-  return comments.some((c) => /eslint-disable[\s\S]*react-hooks/.test(c));
+  // A directive opens its comment (`// eslint-disable-…` or `/* eslint-disable …`) and names the
+  // rule as react-hooks/<name>; a sentence that mentions both is not one.
+  return comments.some((c) =>
+    /^(\/\/|\/\*)\s*eslint-disable(-next-line|-line)?\b[\s\S]*react-hooks\//.test(c),
+  );
 }
 
 test("hooksDisables finds a react-hooks disable, on one line or across several", () => {
@@ -55,6 +59,7 @@ test("hooksDisables finds a react-hooks disable, on one line or across several",
     hooksDisables("/* eslint-disable no-console */\nconst x = 1; // react-hooks"),
     false,
   );
+  assert.equal(hooksDisables("// never eslint-disable a react-hooks rule\n"), false, "prose");
 });
 
 test("no eslint-disable comment names a react-hooks rule", () => {
