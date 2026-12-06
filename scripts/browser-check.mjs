@@ -88,6 +88,8 @@ if (!existsSync(join(OUT, "index.html"))) {
 // a case that passed alone (2026-11-21). So a run refuses to start beside another one, and warns
 // when the machine is already busy.
 // (This run's own ancestors, such as npm's `sh -c "node scripts/browser-check.mjs"`, don't count.)
+// Only node running the script and the headless browser's profile count: an editor or a pager
+// open on the file names it too, and must neither block a run nor be killed by the hint.
 const procs = execFileSync("ps", ["-axo", "pid=,ppid=,command="])
   .toString()
   .split("\n")
@@ -102,12 +104,16 @@ while (up > 1 && !mine.has(up)) {
 }
 const others = procs
   .filter((x) => !mine.has(x.pid))
-  .filter((x) => /scripts\/browser-check\.mjs|--user-data-dir=\S*browser-check-/.test(x.cmd))
+  .filter((x) =>
+    /^\S*\bnode\s+(\S+\s+)*\S*scripts\/browser-check\.mjs|--user-data-dir=\S*browser-check-/.test(
+      x.cmd,
+    ),
+  )
   .map((x) => x.pid);
 if (others.length) {
   console.error(
     `another browser check is running (pids ${others.join(" ")}): wait for it, or stop it with ` +
-      "`pkill -f browser-check`, then run again.",
+      `\`kill ${others.join(" ")}\`, then run again.`,
   );
   process.exit(1);
 }
