@@ -4793,15 +4793,23 @@ for (const [label, view, mobile] of [
           /copied/.test(done.status),
         done,
       );
-      // A second copy while the note shows restarts the 2s timer and re-announces.
+      // A second copy while the note shows restarts the 2s timer and re-announces: the live region
+      // empties, then says it again, so the repeat is new text rather than an unchanged one.
       await sleep(1500);
+      await tab.evaluate(`(() => { const r = document.querySelector("[data-contact-copy] ~ [role=status]");
+        window.__said = []; new MutationObserver(() => window.__said.push(r.textContent))
+          .observe(r, { childList: true, characterData: true, subtree: true }); })()`);
       await (mobile ? tab.tap : tab.click)(`document.querySelector("[data-contact-copy]")`);
       await sleep(1000);
       const again = await read();
+      const said = await tab.evaluate("window.__said");
       check(
         "a second copy restarts the timer (still showing past the first one's 2s) and re-announces",
-        again?.button === "copied" && again.status !== done?.status,
-        { done, again },
+        again?.button === "copied" &&
+          said.indexOf("") >= 0 &&
+          said.slice(said.indexOf("")).includes("email address copied") &&
+          again.status === "email address copied",
+        { done, again, said },
       );
       await sleep(2300);
       check("the note goes away on its own", (await read())?.button === "copy");
