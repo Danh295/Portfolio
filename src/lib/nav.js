@@ -89,6 +89,10 @@ export function keepAligned(el, { smooth = false, ms = 1500 } = {}) {
 // see the inverted selection).
 export const focusQuiet = (el) => el?.focus({ preventScroll: true, focusVisible: false });
 
-/** Focus fell to the page while the keyboard drives it (`html.kbd`), not after a click or tap. */
-export const lostKeyboardFocus = () =>
-  document.activeElement === document.body && document.documentElement.classList.contains("kbd");
+/**
+ * Focus fell to the page while the keyboard drives it (`html.kbd`, or `byKey`: the caller knows
+ * a key or a screen reader did it), not after a mouse click or a tap.
+ */
+export const lostKeyboardFocus = (byKey = false) =>
+  document.activeElement === document.body &&
+  (byKey || document.documentElement.classList.contains("kbd"));

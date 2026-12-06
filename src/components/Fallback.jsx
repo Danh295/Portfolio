@@ -10,14 +10,15 @@ import styles from "./Fallback.module.css";
  * `onRetry` (given by Isolate) adds a "try again" that renders the part afresh.
  * `floating` pins it above the bottom bar (the shell panel floats over the page).
  * When the failed part took focus with it (focus is left on the page) in keyboard mode
- * (`html.kbd`), the notice's first button takes it, so a keyboard user keeps their place; focus
+ * (`html.kbd`), or after a try again pressed without a pointer (`refocus`, from Isolate), the
+ * notice's first button takes it, so a keyboard or screen reader user keeps their place; focus
  * elsewhere, and a mouse or touch user's page, are left alone.
  */
-export default function Fallback({ what, action, onRetry, floating = false }) {
+export default function Fallback({ what, action, onRetry, refocus = false, floating = false }) {
   const box = useRef(null);
   useEffect(() => {
-    if (lostKeyboardFocus()) focusQuiet(box.current?.querySelector("button"));
-  }, []);
+    if (lostKeyboardFocus(refocus)) focusQuiet(box.current?.querySelector("button"));
+  }, [refocus]);
   return (
     <div ref={box} role="alert" className={floating ? styles.floating : styles.box}>
       <span>{what} hit an error and was put away.</span>

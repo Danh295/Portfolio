@@ -1,7 +1,6 @@
 "use client";
 
 import { Component, cloneElement, isValidElement } from "react";
-import { lostKeyboardFocus } from "@/lib/nav";
 
 /**
  * An error boundary for one part of the page (the embedded shell, the egg, the terminal): if it
@@ -10,26 +9,32 @@ import { lostKeyboardFocus } from "@/lib/nav";
  * throw in an event handler or a timer never reaches a boundary. React itself reports the caught
  * error to the console, so this doesn't log it again; it keeps it in `state.error`. A fallback
  * element gets an `onRetry` that clears the failure and renders the children again; when that
- * render holds and a keyboard press of try again left focus on the page (the button went with
- * the notice), `onRecover` is called to put focus back in the part (its prompt, say). A click or
- * a tap leaves focus alone, so a phone's keyboard doesn't open.
+ * render holds and try again was pressed without a pointer (a key, or a screen reader's
+ * activation: a click whose `detail` is 0) and focus was left on the page (the button went with
+ * the notice), `onRecover` is called to put focus back in the part (its prompt, say). A mouse
+ * click or a tap leaves focus alone, so a phone's keyboard doesn't open. When the render fails
+ * again, the new notice is told (`refocus`) so it takes focus the same way.
  */
 export default class Isolate extends Component {
-  state = { failed: false, error: null };
+  state = { failed: false, error: null, byKey: false };
 
   static getDerivedStateFromError(error) {
     return { failed: true, error };
   }
 
-  retry = () => this.setState({ failed: false, error: null });
+  retry = (e) => this.setState({ failed: false, error: null, byKey: e?.detail === 0 });
 
   componentDidUpdate(_, prev) {
-    if (prev.failed && !this.state.failed && lostKeyboardFocus()) this.props.onRecover?.();
+    const { failed, byKey } = this.state;
+    if (prev.failed && !failed && byKey && document.activeElement === document.body)
+      this.props.onRecover?.();
   }
 
   render() {
     if (!this.state.failed) return this.props.children;
     const { fallback } = this.props;
-    return isValidElement(fallback) ? cloneElement(fallback, { onRetry: this.retry }) : fallback;
+    return isValidElement(fallback)
+      ? cloneElement(fallback, { onRetry: this.retry, refocus: this.state.byKey })
+      : fallback;
   }
 }

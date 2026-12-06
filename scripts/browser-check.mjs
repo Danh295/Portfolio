@@ -4661,12 +4661,11 @@ await run("an egg render error stays in the egg (1291×808)", DESKTOP, async (ta
     },
   );
   await tab.evaluate(`Element.prototype.setAttribute = window.__setAttr`);
-  // Pressed from the keyboard this time, so focus is put back in the hero. Reached with Tab, as a
-  // keyboard user would: the egg is selected, and Enter on a button focused any other way plays
-  // the egg (the router leaves Enter to a button only when Tab put focus there).
-  for (let i = 0; i < 80 && !(await tab.evaluate(`document.activeElement === ${TRY}`)); i++)
-    await tab.key("Tab");
-  await tab.key("Enter");
+  // Activated the way a screen reader does (a click with no pointer: detail 0), with keyboard
+  // mode off since the mouse click above: focus is still put back in the hero.
+  const kbd = await tab.evaluate(`document.documentElement.classList.contains("kbd")`);
+  check("keyboard mode is off before the screen-reader style try again", !kbd);
+  await tab.evaluate(`${TRY}.click()`);
   await sleep(800);
   const back = await tab.evaluate(`({ frame: !!${FRAME},
     text: (${FRAME}?.textContent ?? "").trim().length,
@@ -4677,7 +4676,7 @@ await run("an egg render error stays in the egg (1291×808)", DESKTOP, async (ta
     back,
   );
   const recovered = await tab.evaluate(`document.activeElement?.matches("h1[data-head]")`);
-  check("try again from the keyboard puts focus on the hero's heading", recovered);
+  check("try again without a pointer puts focus on the hero's heading", recovered);
 });
 
 await run(
