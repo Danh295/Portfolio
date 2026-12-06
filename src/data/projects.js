@@ -63,10 +63,7 @@ export const projects = [
       "released v0.1.0 through my own Homebrew tap, which builds it from source and runs it every 30 minutes as a background service",
     ],
     tags: ["C++", "CMake", "SQLite", "CLI11", "toml++", "GoogleTest", "Homebrew", "macOS"],
-    links: [
-      { label: "GitHub", href: repoUrl("foldaway") },
-      { label: "Homebrew tap", href: repoUrl("homebrew-foldaway") },
-    ],
+    links: [{ label: "GitHub", href: repoUrl("foldaway") }],
   },
   {
     slug: "ai-room-editor",
