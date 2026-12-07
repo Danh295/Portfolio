@@ -45,6 +45,9 @@ const SOURCES = [
     file: "profile",
     from: "moneybird/fresh-2026-12-06/cropped/financial-profile.png",
   },
+  { slug: "baseline", file: "overview", from: "baseline/unit-overview.png" },
+  { slug: "baseline", file: "charts", from: "baseline/resident-charts.png" },
+  { slug: "baseline", file: "voice-check", from: "baseline/voice-check-setup.png" },
 ];
 
 const COLS = 150; // the stored grid's width; the page resamples it (gridRows)

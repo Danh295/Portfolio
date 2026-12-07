@@ -212,6 +212,24 @@ export const projects = [
       "Docker",
     ],
     links: [{ label: "GitHub", href: "https://github.com/ruandee/baseline" }],
+    media: [
+      {
+        file: "overview",
+        alt: "baseline's unit overview with fictional residents: counts for needs review, on watch and context available, then a needs a closer look list with Mrs. K marked escalate, Mrs. L watch and Mr. T explained",
+        caption:
+          "the unit overview (fictional residents): a change in someone's speech puts them at the top, and a change with a recorded reason shows as explained",
+      },
+      {
+        file: "charts",
+        alt: "Mrs. K's page: an escalate assessment on day 4 of 7, then charts of her last 30 days of speech rate, pause ratio, mean pause and pitch, each with a green band for her usual range and a dashed line where the change began",
+        caption: "one resident's last 30 days: speed, pauses and pitch against her own usual range",
+      },
+      {
+        file: "voice-check",
+        alt: "the voice checks page: three steps (choose a person, review permission and setup, record and review), a search and a picker for the person, and notes on what happens in a check and how to keep it comfortable",
+        caption: "setting up a voice check",
+      },
+    ],
   },
   {
     slug: "puppetmaster",
