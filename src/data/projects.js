@@ -95,25 +95,6 @@ export const projects = [
     links: [{ label: "GitHub", href: repoUrl("AI-Room-Editor") }],
   },
   {
-    slug: "dannys-claude-mods",
-    title: "danny's claude mods",
-    category: "personal",
-    org: "personal project",
-    role: "solo",
-    context: "terminal plugins, developer tools",
-    timeline: "oct 2026",
-    year: "2026",
-    purpose:
-      "two plugins for Claude Code. jot is a notes pane for text i reuse in prompts, and jargon underlines technical terms in Claude's replies and explains them in plain English",
-    bullets: [
-      "built jot, a notes shelf inside Claude Code: type a few letters to find a saved note, press enter to paste it into the prompt, and the notes carry over between sessions and open windows",
-      "built jargon, which underlines about 190 technical terms in Claude's replies and shows a plain definition when you hover; highlighting costs nothing, and a term it doesn't know costs one small Haiku call, then it remembers the answer",
-      "reworked jot's design twice in its first week (first a search-first pane, then simpler keys and a click-first pane), and packaged both mods so anyone can install them from my GitHub with two commands",
-    ],
-    tags: ["TypeScript", "Claude Code", "Claude Haiku"],
-    links: [{ label: "GitHub", href: repoUrl("dannys-claude-mods") }],
-  },
-  {
     slug: "crapos",
     title: "crapos",
     category: "personal",
