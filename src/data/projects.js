@@ -378,6 +378,23 @@ export const projects = [
       { label: "GitHub", href: repoUrl("MoneyBird") },
       { label: "Devpost", href: "https://devpost.com/software/mind-money" },
     ],
+    media: [
+      {
+        file: "chat",
+        alt: "moneybird's chat: someone says they're stressed about money, the reply is kind and asks for their income, debt and expenses, then answers their numbers with first steps and starts a financial action plan",
+        caption: "the chat: it asks how you're doing before it asks for numbers",
+      },
+      {
+        file: "plan",
+        alt: "the financial action plan card from the chat: two quick wins and three core actions tagged easy, medium and hard with a time frame, a button to open the full financial dashboard and a note that the data is saved to it",
+        caption: "the action plan the chat writes, saved to the dashboard",
+      },
+      {
+        file: "profile",
+        alt: "the financial profile form in the financial command center: monthly net income, employment status, rent, groceries and utilities, total savings and total debt, with a save button",
+        caption: "the financial profile",
+      },
+    ],
   },
   {
     slug: "operaid",

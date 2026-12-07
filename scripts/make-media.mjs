@@ -34,6 +34,17 @@ const SOURCES = [
   { slug: "anifriend", file: "companions", from: "anifriend/live-home.png" },
   { slug: "anifriend", file: "pipeline", from: "anifriend/pipeline.png" },
   { slug: "operaid", file: "landing", from: "operaid/live-home.png" },
+  { slug: "moneybird", file: "chat", from: "moneybird/fresh-2026-12-06/cropped/chat.png" },
+  {
+    slug: "moneybird",
+    file: "plan",
+    from: "moneybird/fresh-2026-12-06/cropped/chat-plan-card-bottom.png",
+  },
+  {
+    slug: "moneybird",
+    file: "profile",
+    from: "moneybird/fresh-2026-12-06/cropped/financial-profile.png",
+  },
 ];
 
 const COLS = 150; // the stored grid's width; the page resamples it (gridRows)
