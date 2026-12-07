@@ -30,3 +30,23 @@ test("a failed boundary hands its fallback a retry that brings the children back
   assert.equal(b.state.failed, false);
   assert.equal(b.render(), "kids");
 });
+
+// A keyboard (or screen reader) try again is remembered only until it has done its work: a later
+// failure of the same part, in a mouse session, must not take focus.
+test("a recovered keyboard try again is forgotten, so a later failure doesn't take focus", () => {
+  const prevDoc = globalThis.document;
+  globalThis.document = { activeElement: "body", body: "body" };
+  try {
+    let recovered = 0;
+    const b = make({ children: "kids", fallback: "fallback", onRecover: () => recovered++ });
+    b.setState = (s) => (b.state = { ...b.state, ...s });
+    b.state = { ...b.state, ...Isolate.getDerivedStateFromError(new Error("boom")) };
+    const failed = b.state;
+    b.retry({ detail: 0 });
+    b.componentDidUpdate({}, failed);
+    assert.equal(recovered, 1, "focus is put back after the keyboard try again");
+    assert.equal(b.state.byKey, false, "and the key press is forgotten");
+  } finally {
+    globalThis.document = prevDoc;
+  }
+});

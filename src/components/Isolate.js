@@ -26,8 +26,11 @@ export default class Isolate extends Component {
 
   componentDidUpdate(_, prev) {
     const { failed, byKey } = this.state;
-    if (prev.failed && !failed && byKey && document.activeElement === document.body)
-      this.props.onRecover?.();
+    if (!prev.failed || failed || !byKey) return;
+    // Recovered from a try again pressed without a pointer: forget the press, so a later failure
+    // (in a mouse session, say) doesn't take focus, then put focus back if it fell to the page.
+    this.setState({ byKey: false });
+    if (document.activeElement === document.body) this.props.onRecover?.();
   }
 
   render() {
