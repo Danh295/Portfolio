@@ -452,5 +452,18 @@ export const projects = [
     ],
     tags: ["Next.js", "React", "TypeScript", "Tailwind CSS", "MongoDB", "HTML/CSS"],
     links: [{ label: "GitHub", href: repoUrl("SunLifeCampus") }],
+    media: [
+      {
+        file: "shop",
+        alt: "the rewards shop: four perks with photos and point prices, campus merch for 300, 15% off textbook purchases for 200, $35 cash back for 400 and free coffee at the campus cafe for 150, each with a buy button",
+        caption: "the rewards shop: perks cost points, and buying one takes them off your balance",
+      },
+      {
+        file: "home",
+        alt: "the home page: cards for available coverage, ranking, a 12-day streak and 1000 points, a cash back towards tuition progress bar, then three illustrated savings challenge cards, two with an edit button and one completed with a delete button",
+        caption:
+          "the home page: coverage, points and a tuition cash-back bar up top, savings challenges below with edit and delete buttons (challenge pictures redrawn, since the AI ones expired)",
+      },
+    ],
   },
 ];
