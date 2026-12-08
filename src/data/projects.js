@@ -176,6 +176,26 @@ export const projects = [
     ],
     tags: ["JavaScript", "MediaPipe", "Electron", "Web Audio", "HTML/CSS"],
     links: [{ label: "GitHub", href: repoUrl("larphacks-picklelarp-live") }],
+    media: [
+      {
+        file: "live",
+        alt: "the live broadcast: a lime stick-figure skeleton in an empty room has just swung across its body, a pickleball flies off left with a trail, the speed boxes read 178 mph, the banner says you, world no. 1 (self-reported), 178 mph, world record, a coach tip says contact is very low, and a sponsor ticker runs along the bottom",
+        caption:
+          "live: a swing across the body counts, and the radar gun multiplies the real speed by 16.5 for the broadcast (a scripted skeleton stands in for a player here)",
+      },
+      {
+        file: "setup",
+        alt: "the guided setup: the skeleton holds a t-pose behind a big countdown ring showing 1, and the label reads step 3 of 4, hold still, measuring you",
+        caption:
+          "setup: it walks you through stepping into frame, a t-pose and holding still while it measures your shoulders, torso and arms, then you raise your paddle hand to go live",
+      },
+      {
+        file: "replay",
+        alt: "the swing replay panel: swing 2 of 2, needs work, 11 mph real, a small skeleton with its wrist path drawn in colour, tabs for backswing, forward swing, contact and follow-through, and the follow-through tip to finish across your body",
+        caption:
+          "swing replay: press r to step back through your last swings as a skeleton, split into backswing, forward swing, contact and follow-through, each with a tip",
+      },
+    ],
   },
   {
     slug: "baseline",

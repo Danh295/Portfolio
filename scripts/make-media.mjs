@@ -52,6 +52,9 @@ const SOURCES = [
   { slug: "sunlife-campus", file: "home", from: "sunlife-campus/home.png" },
   { slug: "ai-room-editor", file: "planner", from: "ai-room-editor/planner.png" },
   { slug: "ai-room-editor", file: "trace", from: "ai-room-editor/trace.png" },
+  { slug: "picklelarp-live", file: "live", from: "picklelarp-live/live.png" },
+  { slug: "picklelarp-live", file: "setup", from: "picklelarp-live/setup.png" },
+  { slug: "picklelarp-live", file: "replay", from: "picklelarp-live/replay.png" },
 ];
 
 const COLS = 150; // the stored grid's width; the page resamples it (gridRows)
