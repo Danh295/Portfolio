@@ -93,6 +93,20 @@ export const projects = [
       "HTML/CSS",
     ],
     links: [{ label: "GitHub", href: repoUrl("AI-Room-Editor") }],
+    media: [
+      {
+        file: "planner",
+        alt: "the planner: a 20 by 14 foot living room with a sofa, armchair, rug, coffee table and two pieces along the right wall; a tv console under the top window overlaps the door's swing arc and is hatched in red, and the status bar reads 1 blocking a door",
+        caption:
+          "the planner: a living room laid out with the starter furniture. the tv console sits in the door's swing, so it's marked red and counted in the status bar",
+      },
+      {
+        file: "trace",
+        alt: "the trace a floor plan dialog over an empty project: a drawn L-shaped studio plan, 8 corners found, 3 doors and windows, high confidence, the four dimension labels it read, a scale of 9.14 mm per pixel, and a warning to drag each corner onto the image before trusting any dimension",
+        caption:
+          "tracing a floor plan: the AI reads the dimension labels, finds the doors and windows and works out a scale, then says to drag each corner into place (plan drawn for this picture)",
+      },
+    ],
   },
   {
     slug: "crapos",

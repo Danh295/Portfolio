@@ -50,6 +50,8 @@ const SOURCES = [
   { slug: "baseline", file: "voice-check", from: "baseline/voice-check-setup.png" },
   { slug: "sunlife-campus", file: "shop", from: "sunlife-campus/shop.png" },
   { slug: "sunlife-campus", file: "home", from: "sunlife-campus/home.png" },
+  { slug: "ai-room-editor", file: "planner", from: "ai-room-editor/planner.png" },
+  { slug: "ai-room-editor", file: "trace", from: "ai-room-editor/trace.png" },
 ];
 
 const COLS = 150; // the stored grid's width; the page resamples it (gridRows)
