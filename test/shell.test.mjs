@@ -137,7 +137,7 @@ test("cat a private project prints the locked message and why, not a picture", (
 });
 
 test("cat a project without media prints no art", () => {
-  const out = shell.runLine("cat recall", "term", { cwd: [] }).out;
+  const out = shell.runLine("cat foldaway", "term", { cwd: [] }).out;
   assert.ok(!out.some((l) => l.t === "art"));
 });
 

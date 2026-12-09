@@ -308,6 +308,21 @@ export const projects = [
     links: [
       { label: "GitHub", href: "https://github.com/madebyshaurya/Recall" },
       { label: "Devpost", href: "https://devpost.com/software/recall-g09kuw" },
+      { label: "demo", href: "https://www.youtube.com/watch?v=vYzAWQ6Swgs" },
+    ],
+    media: [
+      {
+        file: "memories",
+        alt: "the memories list: a search box for your unified memory, filters for all, screen, slack, notion and ai agents, 11 memories, and rows of captured text from vs code, a github pull request, slack channels, an ai chat about token refresh and two notion docs, two of them expanded",
+        caption:
+          "the team's final app: everything recall captured from the screen, slack, notion and ai agent chats in one list you can search by meaning. the memories here are demo data",
+      },
+      {
+        file: "dashboard",
+        alt: "the dashboard: counts of 11 total, 3 screen, 3 slack, 2 notion and 3 agents, a dot cloud labelled vector space, a ring chart of memories by source, and a capture activity chart per hour by source from march 10 to 15",
+        caption:
+          "the dashboard: memory counts by source and capture activity per hour, with 11 demo memories",
+      },
     ],
   },
   {
