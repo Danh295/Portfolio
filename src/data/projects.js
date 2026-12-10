@@ -275,6 +275,26 @@ export const projects = [
       { label: "GitHub", href: repoUrl("PuppetMaster") },
       { label: "Devpost", href: "https://devpost.com/software/puppetmaster" },
     ],
+    media: [
+      {
+        file: "record",
+        alt: "recording in the puppetmaster editor: a green tracked skeleton over a drawn room in the mocap panel, a teal cartoon puppet on the stage in the same pose with a yellow star on its raised hand, a star layer bound to the right hand in the properties panel, and a timeline of 908 frames",
+        caption:
+          "recording: the puppet copies the tracked pose, with a star pinned to its hand as a separate layer (a scripted skeleton stands in for a person here)",
+      },
+      {
+        file: "gesture",
+        alt: "the hands-free start: the skeleton and puppet hold one hand straight up, and a box over the dimmed stage counts down with a red 2 and the line arm ok, get ready next",
+        caption:
+          "hands-free start: hold your right hand above your head for four seconds, get a short countdown, and it starts recording",
+      },
+      {
+        file: "trim",
+        alt: "trimming a take: the timeline's clip is tinted red up to a white trim handle near frame 721, and the frames after it are greyed out, with the puppet on the stage above",
+        caption:
+          "trimming a take: drag the handles on the timeline and let go to cut what's outside them",
+      },
+    ],
   },
   {
     slug: "recall",

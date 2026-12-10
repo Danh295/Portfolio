@@ -57,6 +57,9 @@ const SOURCES = [
   { slug: "picklelarp-live", file: "replay", from: "picklelarp-live/replay.png" },
   { slug: "recall", file: "memories", from: "recall/picks/memories.png" },
   { slug: "recall", file: "dashboard", from: "recall/picks/dashboard.png" },
+  { slug: "puppetmaster", file: "record", from: "puppetmaster/record.png" },
+  { slug: "puppetmaster", file: "gesture", from: "puppetmaster/gesture.png" },
+  { slug: "puppetmaster", file: "trim", from: "puppetmaster/trim.png" },
 ];
 
 const COLS = 150; // the stored grid's width; the page resamples it (gridRows)
