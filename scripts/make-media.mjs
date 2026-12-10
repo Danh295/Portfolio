@@ -60,6 +60,8 @@ const SOURCES = [
   { slug: "puppetmaster", file: "record", from: "puppetmaster/record.png" },
   { slug: "puppetmaster", file: "gesture", from: "puppetmaster/gesture.png" },
   { slug: "puppetmaster", file: "trim", from: "puppetmaster/trim.png" },
+  { slug: "opera-ai", file: "step", from: "opera-ai/step.png" },
+  { slug: "opera-ai", file: "upload", from: "opera-ai/upload.png" },
 ];
 
 const COLS = 150; // the stored grid's width; the page resamples it (gridRows)

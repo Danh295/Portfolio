@@ -375,6 +375,20 @@ export const projects = [
       "HTML/CSS",
     ],
     links: [{ label: "GitHub", href: "https://github.com/smitsp11/HackCanada26" }],
+    media: [
+      {
+        file: "step",
+        alt: "the repair dashboard on step 5 of 10: a line drawing of a gloved hand unscrewing a furnace's igniter bracket, the instruction in large type, previous, next step and i'm stuck buttons, and a side panel naming the furnace model and a cracked igniter as the fault",
+        caption:
+          "the repair dashboard: one step at a time, with a drawing and the instruction. this is the app's built-in furnace demo",
+      },
+      {
+        file: "upload",
+        alt: "the upload screen: three mounted files, a photo of a furnace's model plate, a photo of its inside and a video, above a problem box saying the furnace clicks and the fan runs but there is no flame or heat, and an execute diagnostic button",
+        caption:
+          "the upload screen: two photos, a video and a description of what's wrong (the demo furnace again)",
+      },
+    ],
   },
   {
     slug: "anifriend",
