@@ -66,6 +66,27 @@ export const projects = [
     links: [{ label: "GitHub", href: repoUrl("foldaway") }],
   },
   {
+    slug: "herdr-bridge",
+    title: "herdr bridge",
+    category: "personal",
+    org: "personal project",
+    role: "solo",
+    context: "developer tools, AI coding agents, background processes",
+    timeline: "dec 2026 – present",
+    year: "2026",
+    purpose:
+      "a plugin for Herdr, a terminal app for running AI coding agents, that lets you watch and answer the agents on your laptop from your phone",
+    bullets: [
+      "built it because Herdr's phone app can't see agents started in its terminal app: the plugin gives each one a live copy in the phone app that you can read and type into",
+      "the phone shows whether each agent is working, stuck waiting for you, or done; in my tests in december 2026 a change got through in 0.15 seconds or less",
+      "kept the real agents safe: closing a copy on the phone never stops the agent behind it, and the copy comes back the next time that agent needs you or finishes",
+      "fixed agents being resized to the wrong screen size whenever nobody was watching, by keeping a hidden viewer open at the laptop's size; a phone still takes over while its app is open",
+      "wrote 231 tests, 37 of which run against a real Herdr session; the plugin itself needs nothing installed beyond Python and Herdr",
+    ],
+    tags: ["Python", "Herdr", "Unix sockets", "unittest", "macOS", "Linux"],
+    links: [{ label: "GitHub", href: repoUrl("herdr-bridge") }],
+  },
+  {
     slug: "ai-room-editor",
     title: "ai room editor",
     category: "personal",
