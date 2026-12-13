@@ -62,6 +62,13 @@ const SOURCES = [
   { slug: "puppetmaster", file: "trim", from: "puppetmaster/trim.png" },
   { slug: "opera-ai", file: "step", from: "opera-ai/step.png" },
   { slug: "opera-ai", file: "upload", from: "opera-ai/upload.png" },
+  { slug: "weekly-updates-bot", file: "post", from: "weekly-updates-bot/post.png" },
+  { slug: "weekly-updates-bot", file: "form", from: "weekly-updates-bot/cropped/form.png" },
+  {
+    slug: "weekly-updates-bot",
+    file: "dashboard",
+    from: "weekly-updates-bot/cropped/dashboard.png",
+  },
 ];
 
 const COLS = 150; // the stored grid's width; the page resamples it (gridRows)

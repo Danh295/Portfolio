@@ -44,6 +44,57 @@ export const projects = [
     media: [{ private: "an internal tool built for the city of waterloo, so no screenshots" }],
   },
   {
+    slug: "weekly-updates-bot",
+    title: "weekly updates bot",
+    category: "professional",
+    org: "UWBlueprint",
+    role: "solo",
+    context: "Slack bots, scheduled jobs, reliable delivery",
+    timeline: "nov 2026 – present",
+    year: "2026",
+    purpose:
+      "a Slack bot that collects a weekly update from every project team and function at UWBlueprint, then posts each one to its channel",
+    bullets: [
+      "built on Slack Bolt: every monday it DMs the leads of 24 teams and functions, one person fills in a short form, and the bot sends reminders and a monday recap",
+      "saves every update to SQLite before sending it, and when a Slack call times out without a clear answer it asks an admin to check rather than risk posting twice",
+      "a watchdog restarts the bot when its connection to Slack silently dies; it recovered from a real outage on nov 24 with no lost messages",
+      "a home tab for members and admins: send prompts, preview a post privately and fix delivery problems",
+      "742 tests; runs on Railway in Docker, with nightly backups and an outside uptime monitor",
+    ],
+    tags: [
+      "Python",
+      "Slack Bolt",
+      "SQLite",
+      "SQLAlchemy",
+      "Alembic",
+      "pytest",
+      "Docker",
+      "Railway",
+    ],
+    links: [],
+    // The repo is private (uwblueprint/weekly-update-bot); the pictures are from a Slack
+    // developer sandbox with a made-up roster.
+    media: [
+      {
+        file: "post",
+        alt: "a Slack message from the weekly updates bot for a made-up team, maple food bank, week of dec 7: last week, launched a volunteer shift sign-up page; this week, add reminder emails; asks, a designer to review the page",
+        caption:
+          "an update posted to the team channel: one person fills in the form and the bot posts it for everyone, with last week, this week and any asks (made-up team)",
+      },
+      {
+        file: "form",
+        alt: "the bot's project updates form in Slack for maple food bank, week of dec 7, with three text boxes: last week's wins (nov 30–dec 6), this week's goals (dec 7–13) and any asks or blockers (optional), and a post update button",
+        caption: "the form behind it: three short questions, with the week's dates filled in",
+      },
+      {
+        file: "dashboard",
+        alt: "the bot's weekly dashboard in Slack for dec 7–13: projects, 1 of 2 received, maple food bank posted and riverside tutoring missing; functions, 0 of 2 received, engineering and design missing; last week had no round",
+        caption:
+          "the admin dashboard: which teams and functions have posted this week and which are still missing",
+      },
+    ],
+  },
+  {
     slug: "foldaway",
     title: "foldaway",
     category: "personal",
