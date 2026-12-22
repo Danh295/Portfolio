@@ -19,9 +19,7 @@ const BASE = {
   selectionCollapsed: true,
   mode: "gui",
   vim: false,
-  help: false,
-  aboutOpen: false,
-  menuOpen: false,
+  popup: null,
   termOpen: false,
   skillOpen: false,
   skillSel: -1,
@@ -79,7 +77,7 @@ test("a held toggle/open/activate key acts once; moving keys repeat", () => {
 // A popup owns the keyboard: only Esc, ? / m (which swap) and s act; scroll keys scroll
 // the popup's list; Enter/Space on a focused button inside it are left to the button.
 test("a popup open: scroll keys scroll it, other keys do nothing", () => {
-  const pop = (over) => route({ help: true, ...over });
+  const pop = (over) => route({ popup: "keys", ...over });
   assert.deepEqual(pop({ key: "ArrowDown" }), { prevent: true, do: "scrollPopup", dir: 1 });
   assert.deepEqual(pop({ key: "PageUp" }), { prevent: true, do: "scrollPopup", dir: -2 });
   assert.deepEqual(pop({ key: " " }), { prevent: true, do: "scrollPopup", dir: 2 });
@@ -89,18 +87,18 @@ test("a popup open: scroll keys scroll it, other keys do nothing", () => {
   assert.equal(pop({ key: " ", onButton: true }), null, "Space presses a focused button");
   assert.equal(pop({ key: "Enter" }), null);
   assert.equal(pop({ key: "t" }), null, "no shortcuts behind a popup");
-  assert.equal(route({ aboutOpen: true, key: "j" }), null);
+  assert.equal(route({ popup: "more", key: "j" }), null);
   // Esc, ? and m reach the shortcut table; s flips shortcuts in the keys popup.
-  assert.equal(pop({ key: "Escape" }).do, "closeHelp");
+  assert.equal(pop({ key: "Escape" }).do, "closePopup");
   assert.equal(pop({ key: "m" }).do, "toggleAbout");
   assert.deepEqual(pop({ key: "s" }), { prevent: true, do: "toggleKeys", flashKey: "s" });
-  assert.equal(route({ aboutOpen: true, key: "s" }), null, "s only in the keys popup");
+  assert.equal(route({ popup: "more", key: "s" }), null, "s only in the keys popup");
 });
 
 // The phone's menu popup (terminal / theme / keys) is a popup like the other two.
 test("the menu popup: Esc closes it, ?/m swap to the others, the rest is a popup's", () => {
-  const menu = (over) => route({ menuOpen: true, ...over });
-  assert.equal(menu({ key: "Escape" }).do, "closeMenu");
+  const menu = (over) => route({ popup: "menu", ...over });
+  assert.equal(menu({ key: "Escape" }).do, "closePopup");
   assert.equal(menu({ key: "?" }).do, "toggleHelp");
   assert.equal(menu({ key: "m" }).do, "toggleAbout");
   assert.deepEqual(menu({ key: "ArrowDown" }), { prevent: true, do: "scrollPopup", dir: 1 });
@@ -229,12 +227,10 @@ test("on a project page: ←/→ step projects (wrapping), ↑/↓ do nothing, E
 
 test("Esc closes the topmost thing first", () => {
   const esc = (over) => route({ key: "Escape", ...over }).do;
-  assert.equal(esc({ skillOpen: true, menuOpen: true }), "closeMenu", "a popup is above the panel");
+  assert.equal(esc({ skillOpen: true, popup: "menu" }), "closePopup", "a popup is above the panel");
   assert.equal(esc({ skillOpen: true, termOpen: true }), "closeShell");
   assert.equal(esc({ skillOpen: true, view: "recall", viewIdx: 0 }), "closeSkill");
-  assert.equal(esc({ menuOpen: true, help: true, termOpen: true }), "closeMenu");
-  assert.equal(esc({ help: true, aboutOpen: true, termOpen: true }), "closeHelp");
-  assert.equal(esc({ aboutOpen: true, termOpen: true }), "closeAbout");
+  assert.equal(esc({ popup: "more", termOpen: true }), "closePopup");
   assert.equal(esc({ rulesOpen: true, termOpen: true }), "closeRules");
   assert.equal(esc({ rulesOpen: true, view: "recall", viewIdx: 0 }), "goBack");
   assert.equal(esc({ termOpen: true, view: "recall", viewIdx: 0 }), "closeShell");
@@ -337,7 +333,7 @@ test("the flashed stops are rendered with the attributes the router names", () =
 // With a popup open, Back/Forward still work, and the "jump to the end" combos scroll the
 // popup's list, not the inert page behind it.
 test("a popup open: modifier combos", () => {
-  const pop = (over) => route({ help: true, ...over });
+  const pop = (over) => route({ popup: "keys", ...over });
   for (const key of ["ArrowLeft", "ArrowRight"]) {
     assert.equal(pop({ key, alt: true }), null, "Alt+" + key + " (Back/Forward)");
     assert.equal(pop({ key, meta: true }), null, "Cmd+" + key + " (Back/Forward)");
@@ -354,7 +350,7 @@ test("a popup open: modifier combos", () => {
   });
   assert.equal(pop({ key: "PageDown", ctrl: true }), null, "Ctrl+PageDown switches tabs");
   assert.equal(pop({ key: "t", meta: true }), null);
-  assert.equal(route({ aboutOpen: true, key: "ArrowLeft", alt: true }), null);
+  assert.equal(route({ popup: "more", key: "ArrowLeft", alt: true }), null);
 });
 
 // Skills are j/k stops like projects and roles; Enter or Space on one goes into its panel, where

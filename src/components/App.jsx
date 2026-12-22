@@ -78,9 +78,7 @@ export default function App({ initialView = null }) {
   const [expOpen, setExpOpen] = useState(-1);
   const [activeSec, setActiveSec] = useState(0);
   const [termOpen, setTermOpen] = useState(false);
-  const [help, setHelp] = useState(false);
-  const [aboutOpen, setAboutOpen] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
+  const [popup, setPopup] = useState(null); // the open popup: "keys", "more", "menu" or null
   // Every section's header is its first stop (it shows the blinking cursor); j/k then
   // move through its elements (selected = inverted, no cursor). Hero stops: the heading
   // ("head"), "more…" ("more"), the egg prompt ("egg"); Enter only plays the egg while
@@ -220,9 +218,7 @@ export default function App({ initialView = null }) {
 
   // Back/Forward leaves any popup, the embedded shell and the rules card behind.
   const closeOverlays = () => {
-    setHelp(false);
-    setAboutOpen(false);
-    setMenuOpen(false);
+    setPopup(null);
     setTermOpen(false);
     setRulesOpen(false);
   };
@@ -513,9 +509,7 @@ export default function App({ initialView = null }) {
       selectionCollapsed: window.getSelection()?.isCollapsed ?? true,
       mode,
       vim: !!vim,
-      help,
-      aboutOpen,
-      menuOpen,
+      popup,
       termOpen,
       skillOpen: !!skillOpen,
       skillSel,
@@ -596,7 +590,7 @@ export default function App({ initialView = null }) {
         startEgg();
         break;
       case "openAbout":
-        setAboutOpen(true);
+        setPopup("more");
         break;
       case "toggleRules":
         setRulesOpen((o) => !o);
@@ -610,14 +604,8 @@ export default function App({ initialView = null }) {
       case "setExpOpen":
         setExpOpen(d.i);
         break;
-      case "closeHelp":
-        setHelp(false);
-        break;
-      case "closeAbout":
-        setAboutOpen(false);
-        break;
-      case "closeMenu":
-        setMenuOpen(false);
+      case "closePopup":
+        setPopup(null);
         break;
       case "closeRules":
         setRulesOpen(false);
@@ -635,14 +623,10 @@ export default function App({ initialView = null }) {
         clearSelection();
         break;
       case "toggleHelp":
-        setMenuOpen(false);
-        setAboutOpen(false);
-        setHelp((h) => !h);
+        setPopup((p) => (p === "keys" ? null : "keys"));
         break;
       case "toggleAbout":
-        setMenuOpen(false);
-        setHelp(false);
-        setAboutOpen((o) => !o);
+        setPopup((p) => (p === "more" ? null : "more"));
         break;
       case "toggleTheme":
         toggleTheme();
@@ -873,7 +857,7 @@ export default function App({ initialView = null }) {
   useEffect(() => {
     const mq = window.matchMedia("(max-width: 600px)");
     const onChange = () => {
-      if (!mq.matches) setMenuOpen(false);
+      if (!mq.matches) setPopup((p) => (p === "menu" ? null : p));
     };
     mq.addEventListener("change", onChange);
     return () => mq.removeEventListener("change", onChange);
@@ -982,7 +966,7 @@ export default function App({ initialView = null }) {
 
   // A popup (keys or more…) is modal: everything behind it is inert (no Tab, no clicks,
   // hidden from screen readers) until it closes.
-  const popup = help || aboutOpen || menuOpen;
+  const popupOpen = popup !== null;
   // The j/k selection is shown by colour only, so it's also read out (a polite live region).
   // The rows of the other sections take focus and carry their own names, so only the hero's
   // stops are read out here.
@@ -993,18 +977,18 @@ export default function App({ initialView = null }) {
   // embedded shell (which only changes `sessions`) re-renders none of them.
   const header = (
     <Header
-      inert={popup}
+      inert={popupOpen}
       navRef={navRef}
       activeSec={view ? 1 : activeSec}
       dark={dark}
       shellOpen={termOpen}
-      menuOpen={menuOpen}
+      menuOpen={popup === "menu"}
       onHome={goHome}
       onSection={goSec}
       onShell={() => setTermOpen((o) => !o)}
       onTheme={toggleTheme}
-      onHelp={() => setHelp((h) => !h)}
-      onMenu={() => setMenuOpen(true)}
+      onHelp={() => setPopup("keys")}
+      onMenu={() => setPopup("menu")}
     />
   );
   const hero = (
@@ -1033,7 +1017,7 @@ export default function App({ initialView = null }) {
       }}
       onMore={() => {
         selectHero("more");
-        setAboutOpen(true);
+        setPopup("more");
       }}
     />
   );
@@ -1084,7 +1068,7 @@ export default function App({ initialView = null }) {
       </div>
     </div>
   );
-  const bottomBar = <BottomBar inert={popup} spark={spark} barRef={barRef} />;
+  const bottomBar = <BottomBar inert={popupOpen} spark={spark} barRef={barRef} />;
 
   return (
     <>
@@ -1099,7 +1083,7 @@ export default function App({ initialView = null }) {
           <>
             {header}
             <main
-              inert={popup}
+              inert={popupOpen}
               ref={contentRef}
               className={view ? `${styles.main} ${styles.mainDetail}` : styles.main}
             >
@@ -1130,7 +1114,7 @@ export default function App({ initialView = null }) {
                 }
               >
                 <MiniShell
-                  inert={popup}
+                  inert={popupOpen}
                   session={sessions.embed}
                   panelRef={embedPanelRef}
                   inputRef={embedInputRef}
@@ -1141,28 +1125,25 @@ export default function App({ initialView = null }) {
                 />
               </Isolate>
             )}
-            {menuOpen && (
+            {popup === "menu" && (
               <MenuModal
                 dark={dark}
                 shellOpen={termOpen}
-                onClose={() => setMenuOpen(false)}
+                onClose={() => setPopup(null)}
                 onShell={() => {
-                  setMenuOpen(false);
+                  setPopup(null);
                   setTermOpen((o) => !o);
                 }}
                 onTheme={() => {
-                  setMenuOpen(false);
+                  setPopup(null);
                   toggleTheme();
                 }}
-                onHelp={() => {
-                  setMenuOpen(false);
-                  setHelp(true);
-                }}
+                onHelp={() => setPopup("keys")}
               />
             )}
-            {aboutOpen && <AboutModal onClose={() => setAboutOpen(false)} />}
-            {help && (
-              <HelpModal onClose={() => setHelp(false)} keysOn={keysOn} onToggleKeys={toggleKeys} />
+            {popup === "more" && <AboutModal onClose={() => setPopup(null)} />}
+            {popup === "keys" && (
+              <HelpModal onClose={() => setPopup(null)} keysOn={keysOn} onToggleKeys={toggleKeys} />
             )}
           </>
         ) : (
