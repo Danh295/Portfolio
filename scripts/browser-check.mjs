@@ -1493,10 +1493,7 @@ await run(
 // the very bottom, nothing scrolling. (The on-screen keyboard, which a headless browser
 // can't open, is covered by useVisualViewportFrame and the real-phone check.)
 await run("phone terminal mode (390×844, touch)", { ...PHONE, mobile: true }, async (tab) => {
-  await tab.go("#home");
-  await tab.evaluate(`sessionStorage.setItem("danny-mode", "term")`);
-  await tab.send("Page.reload");
-  await sleep(2500);
+  await openTerm(tab);
   const r = await tab.evaluate(`(() => {
     const term = document.querySelector('[data-mode="term"] > div');
     const head = term?.firstElementChild?.getBoundingClientRect();
@@ -4163,10 +4160,7 @@ await run(
   "the native cursor is hidden under the custom one (terminal, 1291×808)",
   DESKTOP,
   async (tab) => {
-    await tab.go("#home");
-    await tab.evaluate(`sessionStorage.setItem("danny-mode", "term")`);
-    await tab.send("Page.reload");
-    await sleep(2500);
+    await openTerm(tab);
     await checkNativeCursor(tab, TERM_SPOTS, "terminal");
   },
 );
