@@ -5,39 +5,29 @@
 // start, `prompt` labels the hero's button under the pot.
 export const eggStages = [
   {
-    label: "eggs · ready",
-    tip: "start the stove",
     prompt: "start",
     enter: true,
     title: "cook me an egg",
     sub: "soft-boiled, drop it in, pull it out at exactly {T}",
   },
   {
-    label: "pot · heating…",
-    tip: "heating…",
     prompt: "bringing it to a boil…",
     title: "cook me an egg",
     sub: "waiting for a rolling boil…",
   },
   {
-    label: "pot · boiling",
-    tip: "pull them out!",
     prompt: "pull them out",
     enter: true,
     title: "pull it at {T}",
     sub: "the clock disappears at {H}, count the rest yourself",
   },
   {
-    label: "ice bath",
-    tip: "chilling…",
     prompt: "",
     title: "into the ice bath",
     sub: "stopping the cooking",
   },
-  { label: "cracking…", tip: "…", prompt: "", title: "let's see…", sub: "" },
+  { prompt: "", title: "let's see…", sub: "" },
   {
-    label: "{r}",
-    tip: "click to play again",
     prompt: "play again",
     enter: true,
     title: "{r}",

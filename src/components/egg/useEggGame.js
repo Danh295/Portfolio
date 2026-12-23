@@ -516,8 +516,6 @@ export function useEggGame({ clockMode, mode }) {
     ES = eggStages[stage] || eggStages[0],
     rs = result || { label: "", hint: "" };
   const view = {
-    label: ES.label.replace("{r}", rs.label),
-    tip: ES.tip,
     prompt: fillTimes(ES.prompt, C),
     enter: !!ES.enter,
     title: fillTimes(ES.title.replace("{r}", rs.label), C),
