@@ -56,7 +56,7 @@ export function useShell({ keysOn, resetEgg, crackEgg, vimOpen, inputRefs, onFx,
     setPressed(null);
   };
 
-  // `typed`: the line came from the prompt. Clicks and shortcuts pass false.
+  // `typed`: the line came from the prompt. Taps and the command row pass false.
   const run = (k, raw, typed = false) => {
     stopAutoType(); // something else was tapped while a command typed itself out
     const T = sessions[k];
@@ -74,7 +74,7 @@ export function useShell({ keysOn, resetEgg, crackEgg, vimOpen, inputRefs, onFx,
       if (yes) window.location.assign(pend.href);
       return;
     }
-    // A click or shortcut while `mail`'s y/N is waiting answers "no", then runs.
+    // A tap or the command row while `mail`'s y/N is waiting answers "no", then runs.
     const cancelled = T.pend ? [{ t: "dim", text: "cancelled" }] : [];
     const { out, fx, cwd } = shell.runLine(raw, k, {
       cwd: T.cwd,
@@ -170,7 +170,10 @@ export function useShell({ keysOn, resetEgg, crackEgg, vimOpen, inputRefs, onFx,
       e.preventDefault();
       if (e.ctrlKey && e.key === "c") {
         stopAutoType();
-        appendLines(k, [{ t: "cmd", text: T.input + "^C", cwd: pstr(T.cwd) }], { input: "" });
+        appendLines(k, [{ t: "cmd", text: T.input + "^C", cwd: pstr(T.cwd) }], {
+          input: "",
+          pend: null,
+        });
       }
       return;
     }

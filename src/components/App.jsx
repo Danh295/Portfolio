@@ -933,8 +933,8 @@ export default function App({ initialView = null }) {
 
   useOnChange(filter, () => fade(listRef.current));
 
-  // Focus for a shell that just opened: its prompt, or on a touch screen the panel itself (still
-  // announced), so the phone's keyboard stays away and the command row is in reach.
+  // Focus for a shell that just opened: its prompt, or on a touch screen the panel itself (a
+  // labelled dialog), so the phone's keyboard stays away and the command row is in reach.
   const focusShell = () => focusQuiet(isTouch() ? embedPanelRef.current : embedInputRef.current);
 
   useOnChange(termOpen, () => {

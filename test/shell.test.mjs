@@ -175,8 +175,16 @@ test("command rows: terminal mode's ten keep the digits 0-9, cd .. has none", ()
 });
 
 test("command rows: every command runs without an error from every folder", () => {
+  const folders = (node, at) => [
+    at,
+    ...Object.entries(node.c)
+      .filter(([, n]) => n.t === "dir")
+      .flatMap(([name, n]) => folders(n, [...at, name])),
+  ];
+  const all = folders(shell.fs.root, []);
+  assert.ok(all.length > 4, "found the folders");
   for (const variant of ["term", "embed"])
-    for (const cwd of [[], ["projects"], ["projects", "hackathon"], ["experience"], ["skills"]])
+    for (const cwd of all)
       for (const { label, cmd } of commandRow(variant, cwd))
         assert.deepEqual(errs(shell.runLine(cmd, variant, { cwd })), [], `${label} in ${cwd}`);
 });

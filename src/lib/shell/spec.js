@@ -80,9 +80,9 @@ export const HELP = {
   ],
 };
 
-// The command rows: `label` is the button, `cmd` what it types and runs. The paths typed start
-// at ~, so a button works from any folder. In terminal mode a command also runs when its
-// `digit` is pressed on an empty prompt.
+// The command rows: `label` is the button, `cmd` what it types and runs. Folders and files are
+// typed from ~, so a button works from any folder. In terminal mode a command also runs when
+// its `digit` is pressed on an empty prompt.
 const TERM_ROW = [
   { label: "whoami", cmd: "whoami" },
   { label: "cat about.txt", cmd: "cat ~/about.txt" },

@@ -1342,7 +1342,7 @@ await run(
   async (tab) => {
     await openTerm(tab);
     // The prompt has focus from the start (the terminal autofocuses it); put it away, then tap
-    // the `ls -la` tab, whose long listing nothing before it printed.
+    // the `ls -la` button, whose long listing nothing before it printed.
     await tab.evaluate(`document.activeElement.blur()`);
     await tab.tap(
       `[...document.querySelectorAll('${TERM} button[aria-pressed]')].find((b) => /ls -la/.test(b.textContent))`,
@@ -1353,6 +1353,23 @@ await run(
     await sleep(1800);
     const out = await tab.evaluate(TERM_TEXT);
     check("but it still types and runs the command", /184k/.test(out), { tail: out.slice(-120) });
+    // Something tapped in the output runs without the prompt too; empty output focuses it.
+    await tab.tap(
+      `[...document.querySelectorAll('${TERM} [role="log"] button')].findLast((b) => /projects\\//.test(b.textContent))`,
+    );
+    await sleep(300);
+    st = await tab.evaluate(TERM_STATE);
+    check(
+      "a folder tapped in the output opens without focusing the prompt",
+      /cd ~\/projects && ls/.test(await tab.evaluate(TERM_TEXT)) && st.active !== "INPUT",
+      st,
+    );
+    await tab.tap(
+      `[...document.querySelectorAll('${TERM} [role="log"] > div')].findLast((d) => /cd ~/.test(d.textContent))`,
+    );
+    await sleep(200);
+    st = await tab.evaluate(TERM_STATE);
+    check("a tap on plain output focuses the prompt", st.active === "INPUT", st);
     await typeEgg(tab, true);
     st = await tab.evaluate(TERM_STATE);
     check("the egg is running", st.top !== null && st.pan !== null, st);
@@ -1579,27 +1596,23 @@ await run("phone terminal mode (390×844, touch)", { ...PHONE, mobile: true }, a
   );
   const bars = await tab.evaluate(`(() => {
     const term = document.querySelector('[data-mode="term"] > div');
-    const head = term.firstElementChild, tabs = term.lastElementChild;
+    const head = term.firstElementChild, row = term.lastElementChild;
     const cs = (e) => getComputedStyle(e);
     return {
       head: Math.round(head.getBoundingClientRect().height),
-      tabs: Math.round(tabs.getBoundingClientRect().height),
+      row: Math.round(row.getBoundingClientRect().height),
       headPad: cs(head).paddingLeft,
       locked: document.documentElement.classList.contains("locked"),
       body: cs(document.body).position,
-      tabsPan: cs(tabs).touchAction,
+      rowPan: cs(row).touchAction,
       headPan: cs(head).touchAction,
-      spark: [...tabs.querySelectorAll("span")].some((s) => /git log/.test(s.textContent) && s.getClientRects().length > 0),
+      spark: [...row.querySelectorAll("span")].some((s) => /git log/.test(s.textContent) && s.getClientRects().length > 0),
     };
   })()`);
-  check("the header and the command row are the same height", bars.head === bars.tabs, bars);
+  check("the header and the command row are the same height", bars.head === bars.row, bars);
   check("the sparkline is left out on a phone", !bars.spark, bars);
   check("the page is locked, so nothing drags", bars.locked && bars.body === "fixed", bars);
-  check(
-    "the bars take no vertical drag",
-    bars.tabsPan === "pan-x" && bars.headPan === "none",
-    bars,
-  );
+  check("the bars take no vertical drag", bars.rowPan === "pan-x" && bars.headPan === "none", bars);
   // A keyboard up, simulated with the variables useVisualViewportFrame sets: the frame is the
   // 500px above it (shifted down 40px, as if iOS had panned), the prompt stays inside, and the
   // command row is gone (it comes back with the keyboard closed).
