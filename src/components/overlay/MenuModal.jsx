@@ -5,8 +5,8 @@ import styles from "./MenuModal.module.css";
 
 /**
  * The phone's menu popup: what the nav's terminal / theme / keys buttons do, which don't
- * fit on the one-row nav (Header.module.css hides them under 600px). A row closes the menu
- * first (App), so `keys` swaps to the keys popup like `?` does.
+ * fit on the one-row nav (Header.module.css hides them under 600px). Terminal and theme
+ * close the menu (App); keys swaps it for the keys popup, like `?` does.
  */
 export default function MenuModal({ dark, shellOpen, onClose, onShell, onTheme, onHelp }) {
   return (

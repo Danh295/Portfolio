@@ -964,8 +964,8 @@ export default function App({ initialView = null }) {
 
   /* ---------- render ---------- */
 
-  // A popup (keys or more…) is modal: everything behind it is inert (no Tab, no clicks,
-  // hidden from screen readers) until it closes.
+  // A popup is modal: everything behind it is inert (no Tab, no clicks, hidden from screen
+  // readers) until it closes.
   const popupOpen = popup !== null;
   // The j/k selection is shown by colour only, so it's also read out (a polite live region).
   // The rows of the other sections take focus and carry their own names, so only the hero's
