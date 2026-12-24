@@ -126,11 +126,11 @@ export const projects = [
     timeline: "dec 2026 – present",
     year: "2026",
     purpose:
-      "a plugin for Herdr, a terminal app for running AI coding agents, that lets you watch and answer the agents on your laptop from your phone",
+      "a plugin for Herdr, a tool for running AI coding agents, that lets you watch and answer the agents in your laptop's terminal from your phone",
     bullets: [
       "built it because Herdr runs as two separate services that can't see each other, one behind the terminal app and one behind the desktop and phone apps: agents started in the terminal never showed up in the other apps, so you had to pick one side and stay there",
       "the plugin gives each terminal agent a live copy in the desktop and phone apps that you can read and type into, so you can start in the terminal and carry on from your phone",
-      "the phone shows whether each agent is working, stuck waiting for you, or done; in my tests in december 2026 each change was ready on the laptop for the phone app to show in 0.15 seconds or less",
+      "the phone shows whether each agent is working, stuck waiting for you, or done",
       "kept the real agents safe: closing a copy on the phone never stops the agent behind it, and the copy comes back the next time that agent needs you or finishes",
       "fixed agents being resized to the wrong screen size when nobody was watching; a phone still takes over while its app is open",
       "wrote 254 tests, 37 of which run against a real Herdr session; the plugin itself needs nothing installed beyond Python and Herdr",
