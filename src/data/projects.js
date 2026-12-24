@@ -133,7 +133,7 @@ export const projects = [
       "the phone shows whether each agent is working, stuck waiting for you, or done",
       "kept the real agents safe: closing a copy on the phone never stops the agent behind it, and the copy comes back the next time that agent needs you or finishes",
       "fixed agents being resized to the wrong screen size when nobody was watching; a phone still takes over while its app is open",
-      "wrote 254 tests, 37 of which run against a real Herdr session; the plugin itself needs nothing installed beyond Python and Herdr",
+      "wrote 254 tests, 37 of which run against a real Herdr session; the plugin needs no extra Python packages",
     ],
     tags: ["Python", "Herdr", "Unix sockets", "unittest", "macOS", "Linux"],
     links: [{ label: "GitHub", href: repoUrl("herdr-bridge") }],
