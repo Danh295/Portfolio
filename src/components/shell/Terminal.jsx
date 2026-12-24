@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useRef } from "react";
 import { BANNER } from "@/lib/ascii/banner";
 import Hint, { KeyLabel } from "@/components/Hint";
 import { pstr } from "@/lib/shell/fs";
-import { SHORTCUT_CMDS } from "@/lib/shell/spec";
 import { useVisualViewportFrame } from "@/lib/useVisualViewportFrame";
+import CommandRow from "./CommandRow";
 import ShellPane from "./ShellPane";
 import Vim from "./Vim";
 import styles from "./Terminal.module.css";
@@ -26,35 +26,15 @@ export default function Terminal({
   eggTouch,
   running,
   keysOn = true,
-  pressedTab,
-  onShortcut,
+  pressed,
+  onCommand,
   onRun,
   onInput,
   onKey,
   onExit,
 }) {
-  const frameRef = useRef(null),
-    tabsRef = useRef(null);
+  const frameRef = useRef(null);
   useVisualViewportFrame(frameRef);
-  // The shortcut tabs scroll sideways when they don't fit; fade the edge that has more, so
-  // that shows (Terminal.module.css reads --fade-l / --fade-r).
-  useEffect(() => {
-    const tabs = tabsRef.current;
-    if (!tabs) return;
-    const update = () => {
-      const max = tabs.scrollWidth - tabs.clientWidth;
-      tabs.style.setProperty("--fade-l", tabs.scrollLeft > 2 ? "28px" : "0px");
-      tabs.style.setProperty("--fade-r", tabs.scrollLeft < max - 2 ? "28px" : "0px");
-    };
-    update();
-    tabs.addEventListener("scroll", update, { passive: true });
-    const ro = new ResizeObserver(update);
-    ro.observe(tabs);
-    return () => {
-      tabs.removeEventListener("scroll", update);
-      ro.disconnect();
-    };
-  }, []);
   return (
     <div ref={frameRef} className={styles.term}>
       <div className={styles.head}>
@@ -99,27 +79,20 @@ export default function Terminal({
         </ShellPane>
       )}
 
-      <div ref={tabsRef} className={styles.tabs}>
-        {SHORTCUT_CMDS.map((c, i) => (
-          <button
-            key={c}
-            type="button"
-            onClick={() => onShortcut(i)}
-            data-tip={"run: " + c + (keysOn ? " (or press " + i + ")" : "")}
-            aria-pressed={pressedTab === i}
-            className={pressedTab === i ? `${styles.tab} ${styles.tabOn}` : styles.tab}
-          >
-            <Hint className={styles.mid}>{i}:</Hint>
-            {c}
-          </button>
-        ))}
+      <CommandRow
+        variant="term"
+        cwd={session.cwd}
+        pressed={pressed}
+        keysOn={keysOn}
+        onCommand={onCommand}
+      >
         {spark && (
           <span data-tip={spark.tip} className={styles.spark}>
             <span className={`${styles.mid} ${styles.sparkLabel}`}>git log · 12w</span>
             <span className={styles.bars}>{spark.bars}</span>
           </span>
         )}
-      </div>
+      </CommandRow>
     </div>
   );
 }

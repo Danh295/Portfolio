@@ -1,0 +1,88 @@
+.mid {
+  color: var(--mid);
+}
+
+/* One row, always: it scrolls sideways when narrow instead of wrapping, so its
+   height never changes (e.g. while the web font swaps in). */
+.row {
+  flex: none;
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+  align-items: stretch;
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+  /* The edge with more to scroll to fades out (--fade-l / --fade-r, from CommandRow.jsx); only a
+     sideways drag moves it, never the page. */
+  touch-action: pan-x;
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 var(--fade-l, 0px),
+    #000 calc(100% - var(--fade-r, 0px)),
+    transparent
+  );
+}
+
+.row::-webkit-scrollbar {
+  display: none;
+}
+
+/* A keyboard is up: the row goes. Parked below the visible area it still showed in
+   the strip iOS 26 leaves between the page and the keyboard, under Safari's address pill
+   (measured on an iPhone: visualViewport.height 358 of 695, the row just under it); it
+   comes back when the keyboard closes. */
+:global([data-kb]) > .row {
+  display: none;
+}
+
+/* The colour is the token itself (not inherited) and the hover fill snaps, like every
+   other fill on the site (see .btn in Header.module.css). */
+.command {
+  flex: none;
+  white-space: nowrap;
+  padding: 10px 14px;
+  border-right: 1px solid var(--line);
+  color: var(--fg);
+}
+
+:global(html:not(.kbd)) .command:hover {
+  background: var(--fg);
+  color: var(--bg);
+}
+
+:global(html:not(.kbd)) .command:hover .mid,
+.on .mid {
+  color: inherit;
+}
+
+/* A command is typing itself into the prompt. */
+.on {
+  background: var(--fg);
+  color: var(--bg);
+  animation: commandPress 0.24s steps(2, end);
+}
+
+@keyframes commandPress {
+  from {
+    background: var(--mid);
+  }
+}
+
+/* Phones: 44px to tap, inset like the output above it. */
+@media (max-width: 600px) {
+  .row {
+    box-sizing: border-box;
+    height: 44px;
+  }
+
+  .command {
+    display: flex;
+    align-items: center;
+  }
+
+  .command:first-child {
+    padding-left: 16px;
+  }
+}

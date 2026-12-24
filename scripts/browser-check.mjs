@@ -73,6 +73,10 @@ const atBottom = (root) =>
 // The phone menu popup's row whose label is `label`.
 const menuRow = (label) =>
   `[...document.querySelectorAll('[role="dialog"] button')].find(b=>b.textContent.trim()==='${label}')`;
+// On touch the embedded shell opens without focusing its prompt (no keyboard): a case that types
+// on a phone puts focus there first, as a tap on the prompt would.
+const EMBED = '[aria-label="embedded shell"]';
+const focusEmbed = (tab) => tab.evaluate(`document.querySelector('${EMBED} input').focus()`);
 const navButton = (label) =>
   `[...document.querySelectorAll('nav button, nav a')].find(b=>b.textContent.includes('${label}'))`;
 const H1_TEXT = `document.querySelector('h1').textContent.trim()`;
@@ -937,6 +941,7 @@ await run(
     // (`), terminal mode (./app --mode terminal), and back (exit).
     await tab.key("`");
     await sleep(400);
+    await focusEmbed(tab);
     await tab.send("Input.insertText", { text: "./app --mode terminal" });
     await tab.key("Enter");
     await sleep(1500);
@@ -956,6 +961,7 @@ await run(
 const EMBED_RUN = async (tab, cmd) => {
   await tab.key("`");
   await sleep(500);
+  await focusEmbed(tab);
   await tab.send("Input.insertText", { text: cmd });
   await tab.key("Enter");
   await sleep(1800);
@@ -1015,6 +1021,7 @@ await run(
     );
     await tab.key("`");
     await sleep(500);
+    await focusEmbed(tab);
     await tab.send("Input.insertText", { text: "./egg" });
     await tab.key("Enter");
     await sleep(700);
@@ -1102,6 +1109,7 @@ const LOCKED = `document.documentElement.classList.contains("locked")`;
 const RUN_WITH_KEYBOARD = async (tab, cmd) => {
   await tab.key("`");
   await sleep(500);
+  await focusEmbed(tab);
   await KEYBOARD(tab, 508);
   await sleep(300);
   await tab.send("Input.insertText", { text: cmd });
@@ -1162,6 +1170,7 @@ await run(
     })()`);
     await tab.key("`");
     await sleep(500);
+    await focusEmbed(tab);
     await KEYBOARD(tab, 508, true);
     await sleep(300);
     await tab.send("Input.insertText", { text: "cd skills" });
@@ -1246,7 +1255,7 @@ await run(
   },
 );
 
-// ./egg in terminal mode on a phone (CONTEXT.md "held"): the same as the gui. Shortcut tabs and
+// ./egg in terminal mode on a phone (CONTEXT.md "held"): the same as the gui. Row buttons and
 // ./egg keep the keyboard away (the buttons play, the prompt is hidden), the egg block fills the
 // visible output area exactly and keeps itself aligned to it through a keyboard closing, the
 // status text wraps instead of running off the screen, a tap on the pot only holds it, the
@@ -1340,7 +1349,7 @@ await run(
     );
     await sleep(250); // still typing itself out
     let st = await tab.evaluate(TERM_STATE);
-    check("a shortcut tab doesn't focus the prompt (no keyboard)", st.active !== "INPUT", st);
+    check("a command row button doesn't focus the prompt (no keyboard)", st.active !== "INPUT", st);
     await sleep(1800);
     const out = await tab.evaluate(TERM_TEXT);
     check("but it still types and runs the command", /184k/.test(out), { tail: out.slice(-120) });
@@ -1489,7 +1498,7 @@ await run(
   },
 );
 
-// Terminal mode on a phone fills the screen: the header at the very top, the shortcut bar at
+// Terminal mode on a phone fills the screen: the header at the very top, the command row at
 // the very bottom, nothing scrolling. (The on-screen keyboard, which a headless browser
 // can't open, is covered by useVisualViewportFrame and the real-phone check.)
 await run("phone terminal mode (390×844, touch)", { ...PHONE, mobile: true }, async (tab) => {
@@ -1509,7 +1518,7 @@ await run("phone terminal mode (390×844, touch)", { ...PHONE, mobile: true }, a
   })()`);
   check("terminal mode is on", r.mode === "term", r);
   check("the header is at the top of the screen", r.headTop === 0, r);
-  check("the shortcut bar is at the bottom of the screen", r.barBottom === r.h, r);
+  check("the command row is at the bottom of the screen", r.barBottom === r.h, r);
   check("the page doesn't scroll", r.scroll === 0 && r.overflow <= 0, r);
   const TERM = '[data-mode="term"]';
   for (let i = 0; i < 3; i++) {
@@ -1527,7 +1536,7 @@ await run("phone terminal mode (390×844, touch)", { ...PHONE, mobile: true }, a
   const tBack = await tab.evaluate(atBottom(TERM));
   check("typing brings terminal mode back to its prompt", tBack <= 2, { tBack });
   // Focusing the prompt with no keyboard (a headless browser has none) isn't a keyboard: the
-  // frame follows the visible area and the shortcut bar stays.
+  // frame follows the visible area and the command row stays.
   await tab.evaluate(`document.querySelector('[data-mode="term"] input').focus()`);
   await sleep(300);
   const focus = await tab.evaluate(`(() => {
@@ -1583,7 +1592,7 @@ await run("phone terminal mode (390×844, touch)", { ...PHONE, mobile: true }, a
       spark: [...tabs.querySelectorAll("span")].some((s) => /git log/.test(s.textContent) && s.getClientRects().length > 0),
     };
   })()`);
-  check("the header and the shortcut bar are the same height", bars.head === bars.tabs, bars);
+  check("the header and the command row are the same height", bars.head === bars.tabs, bars);
   check("the sparkline is left out on a phone", !bars.spark, bars);
   check("the page is locked, so nothing drags", bars.locked && bars.body === "fixed", bars);
   check(
@@ -1593,7 +1602,7 @@ await run("phone terminal mode (390×844, touch)", { ...PHONE, mobile: true }, a
   );
   // A keyboard up, simulated with the variables useVisualViewportFrame sets: the frame is the
   // 500px above it (shifted down 40px, as if iOS had panned), the prompt stays inside, and the
-  // shortcut bar is gone (it comes back with the keyboard closed).
+  // command row is gone (it comes back with the keyboard closed).
   await tab.evaluate(`(() => {
     const term = document.querySelector('[data-mode="term"] > div');
     term.style.setProperty("--vv-top", "40px");
@@ -1612,7 +1621,7 @@ await run("phone terminal mode (390×844, touch)", { ...PHONE, mobile: true }, a
     };
   })()`);
   check("with a keyboard the header stays at the top of the visible area", k.headTop === 40, k);
-  check("the shortcut bar is out of the way", k.bar === "none", k);
+  check("the command row is out of the way", k.bar === "none", k);
   check("the prompt stays above the keyboard", k.inputBottom <= 540, k);
 });
 
@@ -1677,7 +1686,7 @@ await run(
     await sleep(700);
     const shell = `document.querySelector('[aria-label="embedded shell"]')`;
     // Typing returns the output to the prompt, even after scrolling up to read.
-    const EMBED = '[aria-label="embedded shell"]';
+    await focusEmbed(tab);
     for (let i = 0; i < 3; i++) {
       await tab.send("Input.insertText", { text: "help" });
       await tab.key("Enter");
@@ -1719,6 +1728,142 @@ await run(
     );
   },
 );
+
+// The command rows. On a phone the embedded shell works by tapping alone: it opens without
+// focusing the prompt (a focused prompt is what raises the keyboard), a button types its command
+// out and runs it, and `cd ..` leads the row inside a folder.
+const ROW = (root) => `document.querySelector('${root} [data-command-row]')`;
+const ROW_BTN = (root, label) =>
+  `[...${ROW(root)}.querySelectorAll("button")].find((b) => b.textContent.endsWith(${JSON.stringify(label)}))`;
+const ROW_STATE = (root) => `(() => {
+  const row = ${ROW(root)}, input = document.querySelector('${root} input');
+  return {
+    labels: row && [...row.querySelectorAll("button")].map((b) => b.textContent),
+    left: row && Math.round(row.scrollLeft),
+    height: row && Math.round(row.getBoundingClientRect().height),
+    shown: !!row && getComputedStyle(row).display !== "none",
+    prompt: input?.value,
+    typing: document.activeElement === input,
+    text: document.querySelector('${root} [role="log"]')?.innerText,
+  };
+})()`;
+await run(
+  "embedded command row works without the keyboard (390×844, touch)",
+  { ...PHONE, mobile: true },
+  async (tab) => {
+    const state = () => tab.evaluate(ROW_STATE(EMBED));
+    await tab.go("#home");
+    await tab.tap(navButton("menu"));
+    await sleep(300);
+    await tab.tap(menuRow("terminal"));
+    await sleep(700);
+    let s = await state();
+    check(
+      "it lists its six commands in a 44px row",
+      s.labels?.join("|") === "ls|cd projects|cd experience|cd skills|whoami|help" &&
+        s.shown &&
+        s.height === 44,
+      s,
+    );
+    check("opening the shell doesn't focus the prompt", !s.typing, s);
+    check(
+      "focus is on the shell itself",
+      await tab.evaluate(`document.activeElement === document.querySelector('${EMBED}')`),
+    );
+    // Start from a scrolled row, so its going back to the start shows.
+    await tab.evaluate(`${ROW(EMBED)}.scrollLeft = 60`);
+    await sleep(100);
+    s = await state();
+    check("the row scrolls sideways", s.left === 60, s);
+    await tab.tap(ROW_BTN(EMBED, "cd projects"));
+    await sleep(400);
+    s = await state();
+    check(
+      "the command types itself into the prompt",
+      s.prompt.length > 0 && "cd ~/projects && ls".startsWith(s.prompt),
+      s,
+    );
+    await sleep(1800);
+    s = await state();
+    check("then it runs and lists the folder", /hackathon\//.test(s.text), s);
+    check("cd .. now leads the row, scrolled to its start", s.labels[0] === "cd .." && !s.left, s);
+    check("and the prompt still isn't focused", !s.typing, s);
+    // An output item runs without the keyboard too.
+    await tab.tap(
+      `[...document.querySelectorAll('${EMBED} [role="log"] button')].find((b) => b.textContent === "hackathon/")`,
+    );
+    await sleep(400);
+    s = await state();
+    check(
+      "a folder tapped in the output opens, with no focus on the prompt",
+      /cd ~\/projects\/hackathon/.test(s.text) && !s.typing,
+      s,
+    );
+    // Past the row's right edge now that cd .. leads it: scrolled to first, as a visitor would.
+    await tab.evaluate(`${ROW(EMBED)}.scrollLeft = 1e4`);
+    await sleep(100);
+    await tab.tap(ROW_BTN(EMBED, "cd skills"));
+    await sleep(2000);
+    s = await state();
+    check(
+      "a cd works from inside another folder",
+      /cd ~\/skills/.test(s.text) && !/no such file/.test(s.text),
+      s,
+    );
+    await tab.tap(ROW_BTN(EMBED, "cd .."));
+    await sleep(1500);
+    s = await state();
+    check("cd .. goes home and leaves the row", s.labels[0] === "ls", s);
+    // Closing mid-command cancels it: nothing is left in the prompt or run later.
+    const before = s.text;
+    await tab.tap(ROW_BTN(EMBED, "cd projects"));
+    await sleep(300);
+    s = await state();
+    check("a command is mid-way", s.prompt.length > 0, s);
+    await tab.key("Escape");
+    await sleep(1500);
+    check("esc closes the shell", !(await tab.evaluate(`!!document.querySelector('${EMBED}')`)));
+    await tab.key("`");
+    await sleep(600);
+    s = await state();
+    check("the cancelled command never ran", s.prompt === "" && s.text === before, s);
+    // Tapping the prompt still focuses it; with a keyboard up the row goes.
+    await tab.tap(`document.querySelector('${EMBED} input')`);
+    await sleep(200);
+    check("a tap on the prompt focuses it", (await state()).typing);
+    await tab.evaluate(`document.querySelector('${EMBED}').dataset.kb = ""`);
+    check("with a keyboard up the row is hidden", !(await state()).shown);
+  },
+);
+await run("no command row in the embedded shell on desktop (1291×808)", DESKTOP, async (tab) => {
+  await tab.go("#home");
+  await tab.key("`");
+  await sleep(600);
+  const s = await tab.evaluate(ROW_STATE(EMBED));
+  check("no row, and the prompt has focus", s.labels === null && s.typing, s);
+});
+await run("terminal command row inside a folder (1291×808)", DESKTOP, async (tab) => {
+  await openTerm(tab);
+  await tab.evaluate(`document.querySelector('${TERM} input').focus()`);
+  await tab.send("Input.insertText", { text: "cd projects" });
+  await tab.key("Enter");
+  await sleep(300);
+  let s = await tab.evaluate(ROW_STATE(TERM));
+  check("cd .. leads the row", s.labels[0] === "cd .." && s.labels.length === 11, s);
+  // 3 is still `tree projects`, and it works from in here.
+  await tab.key("3");
+  await sleep(1500);
+  s = await tab.evaluate(ROW_STATE(TERM));
+  check(
+    "3 still runs tree projects",
+    /tree ~\/projects/.test(s.text) && /directories/.test(s.text) && !/error opening/.test(s.text),
+    { tail: s.text.slice(-200) },
+  );
+  await tab.evaluate(`${ROW_BTN(TERM, "cd ..")}.click()`);
+  await sleep(1200);
+  s = await tab.evaluate(ROW_STATE(TERM));
+  check("cd .. goes home and leaves the row", s.labels.length === 10, s);
+});
 
 // While a shell has the keyboard up (html.locked), nothing may drag the page: telemetry from an
 // iPhone showed the page panning 216px under the pinned nav and bar, which teleported. The

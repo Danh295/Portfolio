@@ -79,6 +79,10 @@ One shell's output, history and input. There are two: `term` and `embed`.
 The output log and the prompt under it (`ShellPane`), pinned to the latest prompt. Terminal mode and the embedded shell each frame one.
 _Avoid_: console, terminal view
 
+**Command row**:
+The row of tappable commands along the bottom of a shell, for running one without typing. Each shell has its own list.
+_Avoid_: chips, tabs, shortcut bar (a shortcut is a single key)
+
 ## Motion
 
 **Type-in**:

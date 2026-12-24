@@ -1,6 +1,6 @@
 /* The scroll box. Its frame (MiniShell's panel, Terminal's screen) is a flex column, so it
    takes the space left between the frame's header and footer; min-height: 0 lets it shrink
-   to that instead of pushing a footer (terminal mode's shortcut bar) off screen. */
+   to that instead of pushing a footer (the command row) off screen. */
 .body {
   flex: 1;
   min-height: 0;

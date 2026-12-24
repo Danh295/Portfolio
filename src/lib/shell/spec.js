@@ -80,19 +80,38 @@ export const HELP = {
   ],
 };
 
-// Terminal-mode bottom bar; typing the digit on an empty prompt runs the command.
-export const SHORTCUT_CMDS = [
-  "whoami",
-  "cat about.txt",
-  "ls -la",
-  "tree projects",
-  "cat experience/*",
-  "cat skills/*",
-  "cat contact.vcf",
-  "xdg-open resume.pdf",
-  "./egg",
-  "help",
+// The command rows: `label` is the button, `cmd` what it types and runs. The paths typed start
+// at ~, so a button works from any folder. In terminal mode a command also runs when its
+// `digit` is pressed on an empty prompt.
+const TERM_ROW = [
+  { label: "whoami", cmd: "whoami" },
+  { label: "cat about.txt", cmd: "cat ~/about.txt" },
+  { label: "ls -la", cmd: "ls -la" },
+  { label: "tree projects", cmd: "tree ~/projects" },
+  { label: "cat experience/*", cmd: "cat ~/experience/*" },
+  { label: "cat skills/*", cmd: "cat ~/skills/*" },
+  { label: "cat contact.vcf", cmd: "cat ~/contact.vcf" },
+  { label: "xdg-open resume.pdf", cmd: "xdg-open ~/resume.pdf" },
+  { label: "./egg", cmd: "./egg" },
+  { label: "help", cmd: "help" },
+].map((c, digit) => ({ ...c, digit }));
+
+// `cd` prints nothing by itself, so these list the folder too (as an `ls` item does).
+const EMBED_ROW = [
+  { label: "ls", cmd: "ls" },
+  { label: "cd projects", cmd: "cd ~/projects && ls" },
+  { label: "cd experience", cmd: "cd ~/experience && ls" },
+  { label: "cd skills", cmd: "cd ~/skills && ls" },
+  { label: "whoami", cmd: "whoami" },
+  { label: "help", cmd: "help" },
 ];
+const UP = { label: "cd ..", cmd: "cd .. && ls" };
+
+/** A shell's command row in the folder `cwd`: its own list, after `cd ..` when not at home. */
+export function commandRow(variant, cwd) {
+  const row = variant === "term" ? TERM_ROW : EMBED_ROW;
+  return cwd.length ? [UP, ...row] : row;
+}
 
 export const CMDS = Object.keys(SPEC);
 

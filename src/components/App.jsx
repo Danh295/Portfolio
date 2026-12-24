@@ -32,7 +32,7 @@ import { useTheme } from "@/lib/useTheme";
 import { useKeysPref } from "@/lib/useKeysPref";
 import { useReducedMotion } from "@/lib/useReducedMotion";
 import { clipNote, openBuffer, vimKey as vimStep } from "@/lib/vim";
-import { isPhone } from "@/lib/egg/screen";
+import { isPhone, isTouch } from "@/lib/egg/screen";
 import { scrollPageTo } from "@/lib/pageLock";
 import { alignTarget, focusQuiet, freeNav, holdNav, keepAligned, parseLocation } from "@/lib/nav";
 import { parsePath, projUrl } from "@/lib/urls";
@@ -124,21 +124,20 @@ export default function App({ initialView = null }) {
   // defined below and reached through fxRef.
   const {
     sessions,
-    pressedTab,
+    pressed,
     termEggRunning,
     run,
     shellKey,
     typeRun,
     quitEgg,
     stopAutoType,
-    patchSession,
-    setTermInput,
+    setInput,
   } = useShell({
     keysOn,
     resetEgg: egg.reset,
     crackEgg: egg.crack,
     vimOpen: !!vim,
-    termInputRef,
+    inputRefs: { term: termInputRef, embed: embedInputRef },
     onFx: (k, fx) => fxRef.current(k, fx),
     onExit: (k) => (k === "term" ? toGui() : setTermOpen(false)),
   });
@@ -934,15 +933,20 @@ export default function App({ initialView = null }) {
 
   useOnChange(filter, () => fade(listRef.current));
 
+  // Focus for a shell that just opened: its prompt, or on a touch screen the panel itself (still
+  // announced), so the phone's keyboard stays away and the command row is in reach.
+  const focusShell = () => focusQuiet(isTouch() ? embedPanelRef.current : embedInputRef.current);
+
   useOnChange(termOpen, () => {
     // Closed: focus was in the shell, which is gone; hand it to the button that opens it.
     if (!termOpen) {
+      stopAutoType();
       if (document.activeElement === document.body)
         focusQuiet(document.querySelector('nav [data-key="`"]'));
       return;
     }
     fade(embedPanelRef.current);
-    embedInputRef.current?.focus({ preventScroll: true });
+    focusShell();
   });
 
   useOnChange(sel, () => sel >= 0 && ensureVisible('[data-row="' + sel + '"]'));
@@ -1104,7 +1108,7 @@ export default function App({ initialView = null }) {
             </div>
             {termOpen && (
               <Isolate
-                onRecover={() => focusQuiet(embedInputRef.current)}
+                onRecover={focusShell}
                 fallback={
                   <Fallback
                     what="the embedded shell"
@@ -1119,7 +1123,9 @@ export default function App({ initialView = null }) {
                   panelRef={embedPanelRef}
                   inputRef={embedInputRef}
                   onRun={(c) => run("embed", c)}
-                  onInput={(v) => patchSession("embed", { input: v })}
+                  onInput={(v) => setInput("embed", v)}
+                  pressed={pressed}
+                  onCommand={(c) => typeRun("embed", c)}
                   onKey={(e) => shellKey("embed", e)}
                   onClose={() => setTermOpen(false)}
                 />
@@ -1178,11 +1184,11 @@ export default function App({ initialView = null }) {
                 release: egg.release,
               }}
               running={termEggRunning}
-              pressedTab={pressedTab}
+              pressed={pressed}
               keysOn={keysOn}
-              onShortcut={typeRun}
+              onCommand={(c) => typeRun("term", c)}
               onRun={(c) => run("term", c)}
-              onInput={setTermInput}
+              onInput={(v) => setInput("term", v)}
               onKey={(e) => shellKey("term", e)}
               onExit={toGui}
             />

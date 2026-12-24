@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef } from "react";
+import { isTouch } from "@/lib/egg/screen";
 import { pstr } from "@/lib/shell/fs";
 import { promptText } from "@/lib/shell/spec";
 import { useStickToBottom } from "@/lib/useStickToBottom";
@@ -46,6 +47,8 @@ export default function ShellPane({
 
   const focus = (e) => {
     if (e.target.closest("[data-no-focus]")) return; // the touch egg's buttons play, no keyboard
+    // On touch a tap on a command or link in the output only runs it: the keyboard stays away.
+    if (isTouch() && e.target.closest("button, a")) return;
     if (inputRef.current && window.getSelection().isCollapsed)
       inputRef.current.focus({ preventScroll: true });
   };

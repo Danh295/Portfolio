@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { resolve } from "@/lib/shell/fs";
 import { shell } from "@/lib/shell";
 import { histStep } from "@/lib/shell/history";
+import { commandRow } from "@/lib/shell/spec";
 
 const run = (line, cwd = []) => shell.runLine(line, "embed", { cwd });
 const errs = (r) => r.out.filter((l) => l.t === "err").map((l) => l.text);
@@ -144,4 +145,50 @@ test("cat a project without media prints no art", () => {
 test("in the embedded shell cat opens the page and prints no art", () => {
   const out = run("cat crapos").out;
   assert.ok(!out.some((l) => l.t === "art"));
+});
+
+const labels = (variant, cwd) => commandRow(variant, cwd).map((c) => c.label);
+
+test("command rows: each shell's own list, with cd .. first inside a folder", () => {
+  assert.deepEqual(labels("embed", []), [
+    "ls",
+    "cd projects",
+    "cd experience",
+    "cd skills",
+    "whoami",
+    "help",
+  ]);
+  assert.equal(labels("term", []).length, 10);
+  assert.ok(!labels("term", []).includes("cd .."));
+  for (const variant of ["term", "embed"])
+    assert.deepEqual(labels(variant, ["projects"]), ["cd ..", ...labels(variant, [])]);
+});
+
+test("command rows: terminal mode's ten keep the digits 0-9, cd .. has none", () => {
+  const row = commandRow("term", ["projects"]);
+  assert.deepEqual(
+    row.map((c) => c.digit),
+    [undefined, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+  );
+  assert.equal(row.find((c) => c.digit === 3).label, "tree projects");
+  assert.ok(commandRow("embed", []).every((c) => c.digit === undefined));
+});
+
+test("command rows: every command runs without an error from every folder", () => {
+  for (const variant of ["term", "embed"])
+    for (const cwd of [[], ["projects"], ["projects", "hackathon"], ["experience"], ["skills"]])
+      for (const { label, cmd } of commandRow(variant, cwd))
+        assert.deepEqual(errs(shell.runLine(cmd, variant, { cwd })), [], `${label} in ${cwd}`);
+});
+
+test("command rows: a cd button goes there and lists the folder", () => {
+  const press = (label, cwd) =>
+    shell.runLine(commandRow("embed", cwd).find((c) => c.label === label).cmd, "embed", { cwd });
+  const projects = press("cd projects", ["skills"]);
+  assert.deepEqual(projects.cwd, ["projects"]);
+  assert.equal(projects.fx.sec, 1);
+  assert.ok(projects.out.some((l) => l.t === "ls"));
+  const up = press("cd ..", ["projects", "hackathon"]);
+  assert.deepEqual(up.cwd, ["projects"]);
+  assert.ok(up.out.some((l) => l.t === "ls"));
 });
