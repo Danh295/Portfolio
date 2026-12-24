@@ -200,3 +200,10 @@ test("command rows: a cd button goes there and lists the folder", () => {
   assert.deepEqual(up.cwd, ["projects"]);
   assert.ok(up.out.some((l) => l.t === "ls"));
 });
+
+test("a try: line works from any folder, not only where it was printed", () => {
+  for (const line of ["cat resume.pdf", "cat projects", "xdg-open projects"]) {
+    const hint = run(line).out.find((l) => l.t === "hint");
+    assert.deepEqual(errs(run(hint.cmd ?? hint.text, ["skills"])), [], hint.text);
+  }
+});

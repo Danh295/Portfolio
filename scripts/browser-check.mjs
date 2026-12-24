@@ -1846,6 +1846,34 @@ await run(
     check("a tap on the prompt focuses it", (await state()).typing);
     await tab.evaluate(`document.querySelector('${EMBED}').dataset.kb = ""`);
     check("with a keyboard up the row is hidden", !(await state()).shown);
+    // Swiped sideways, then a folder typed while the keyboard hides it: back at its start.
+    await tab.evaluate(`delete document.querySelector('${EMBED}').dataset.kb`);
+    await tab.evaluate(`${ROW(EMBED)}.scrollLeft = 60`);
+    await sleep(100);
+    check("the row is scrolled", (await state()).left === 60);
+    await tab.evaluate(`document.querySelector('${EMBED}').dataset.kb = ""`);
+    await focusEmbed(tab);
+    await tab.send("Input.insertText", { text: "cd projects" });
+    await tab.key("Enter");
+    await sleep(300);
+    await tab.evaluate(`delete document.querySelector('${EMBED}').dataset.kb`);
+    await sleep(300);
+    s = await state();
+    check("the row comes back at its start", s.labels[0] === "cd .." && s.left === 0, s);
+    // Something else tapped while a command types itself out: only that runs.
+    await tab.tap(ROW_BTN(EMBED, "cd projects"));
+    await sleep(300);
+    check("cd projects is typing", (await state()).prompt.length > 0);
+    await tab.evaluate(
+      `[...document.querySelectorAll('${EMBED} [role="log"] button')].findLast((b) => b.textContent === "hackathon/").click()`,
+    );
+    await sleep(2000);
+    s = await state();
+    check(
+      "tapping output cancels the command typing itself out",
+      s.prompt === "" && /hackathon && ls\n[^%]*$/.test(s.text),
+      s,
+    );
   },
 );
 await run("no command row in the embedded shell on desktop (1291×808)", DESKTOP, async (tab) => {
@@ -1876,6 +1904,21 @@ await run("terminal command row inside a folder (1291×808)", DESKTOP, async (ta
   await sleep(1200);
   s = await tab.evaluate(ROW_STATE(TERM));
   check("cd .. goes home and leaves the row", s.labels.length === 10, s);
+  // The digit's command is stopped before it runs.
+  await tab.key("3");
+  await sleep(250);
+  await tab.evaluate(
+    `document.querySelector('${TERM} input').dispatchEvent(new KeyboardEvent("keydown", { key: "c", ctrlKey: true, bubbles: true }))`,
+  );
+  await sleep(1200);
+  const after = await tab.evaluate(ROW_STATE(TERM));
+  check(
+    "ctrl-c cancels a command typing itself out",
+    after.prompt === "" &&
+      /\^C/.test(after.text) &&
+      after.text.split("directories").length === s.text.split("directories").length,
+    { tail: after.text.slice(-120) },
+  );
 });
 
 // While a shell has the keyboard up (html.locked), nothing may drag the page: telemetry from an

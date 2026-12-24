@@ -14,15 +14,20 @@ export default function CommandRow({ variant, cwd, pressed, keysOn = true, onCom
   const rowRef = useRef(null);
   const at = pstr(cwd);
   // The row scrolls sideways when it doesn't fit; fade the edge that has more, so that shows
-  // (the CSS reads --fade-l / --fade-r). A new folder starts it over: `cd ..` comes first.
+  // (the CSS reads --fade-l / --fade-r). A new folder starts it over: `cd ..` comes first
+  // (once it shows, if a phone's keyboard hides it: a hidden box can't be scrolled).
   useEffect(() => {
     const row = rowRef.current;
+    let fresh = true;
     const update = () => {
+      if (fresh && row.clientWidth) {
+        row.scrollLeft = 0;
+        fresh = false;
+      }
       const max = row.scrollWidth - row.clientWidth;
       row.style.setProperty("--fade-l", row.scrollLeft > 2 ? "28px" : "0px");
       row.style.setProperty("--fade-r", row.scrollLeft < max - 2 ? "28px" : "0px");
     };
-    row.scrollLeft = 0;
     update();
     row.addEventListener("scroll", update, { passive: true });
     const ro = new ResizeObserver(update);

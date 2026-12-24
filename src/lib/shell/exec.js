@@ -6,6 +6,7 @@
 //
 // Output lines are { t, ... } where t is one of:
 //   cmd txt dim hint err h kv help link ls dir file exp bar egg art
+// (hint: `text` is shown, `cmd` runs when it differs: a path from ~, for a tap from any folder)
 // (art: `{ key, alt, caption }`, a project's picture: the line component loads its ASCII grid and
 // fits it to the screen's width)
 // Effects (fx) tell the UI what to do: { cwd, sec, filter, open, theme, keys, mode, close,
@@ -85,7 +86,7 @@ export function createShell(data) {
       case "pdf":
         out.push(
           { t: "err", text: "cat: " + name + ": binary file" },
-          { t: "hint", text: "xdg-open " + name },
+          { t: "hint", text: "xdg-open " + name, cmd: "xdg-open " + pstr(parts) },
         );
         break;
       case "bin":
@@ -325,7 +326,11 @@ export function createShell(data) {
             if (!f) return err(c + ": " + p + ": no such file or directory");
             if (f.node.t === "dir") {
               err(c + ": " + p + ": is a directory");
-              out.push({ t: "hint", text: "cat " + p.replace(/\/$/, "") + "/*" });
+              out.push({
+                t: "hint",
+                text: "cat " + p.replace(/\/$/, "") + "/*",
+                cmd: "cat " + pstr(f.parts) + "/*",
+              });
               return;
             }
             catNode(f.node, f.parts, mode, out, fx);
@@ -384,7 +389,11 @@ export function createShell(data) {
         }
         if (f.node.t === "dir") {
           err(c + ": " + pos[0] + ": is a directory");
-          out.push({ t: "hint", text: "cd " + pos[0].replace(/\/$/, "") });
+          out.push({
+            t: "hint",
+            text: "cd " + pos[0].replace(/\/$/, ""),
+            cmd: "cd " + pstr(f.parts),
+          });
           break;
         }
         if (f.node.k === "bin") {
