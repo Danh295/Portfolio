@@ -26,7 +26,7 @@ Read the one that matches before changing that area; they hold the reasons, meas
 - `docs/libs.md`: which pure lib owns what (pure libs stay free of DOM and React).
 - `docs/eslint-10.md`: the two ESLint 10 workarounds that were removed (2026-11-18) and when one would come back.
 - `docs/deploys.md`: the workflow, its pins and token scope, Dependabot, the `main` ruleset, alerts, the 60-day pause.
-- `docs/browser-check.md`: what each browser-check case pins, and how to write one.
+- `docs/browser-check.md`: what each browser-check case pins, and how to write one; also measuring speed and checking on a real iPhone.
 - `docs/known-gaps.md`: things left on purpose.
 
 **Static export.** `next.config.mjs` sets `output: "export"`, `images.unoptimized: true`, and `basePath: "/Portfolio"` in production. No server runtime. For asset URLs use `src/config/site.js` (`site.resume` already includes `basePath`).
@@ -35,7 +35,7 @@ Read the one that matches before changing that area; they hold the reasons, meas
 
 - **Path alias**: `@/*` → `src/*` (see `jsconfig.json`).
 - **Styling**: CSS Modules per component. Five theme tokens (`--bg --fg --mid --line --soft`) in `src/app/globals.css`, switched by `<html data-theme>` via `src/lib/useTheme.js`; default is dark (ink). Radius 0, no shadows except the embedded shell and the popups. Font is IBM Plex Mono, self-hosted from `src/app/fonts/plex/` via `next/font/local` (`--font-plex`), with JetBrains Mono Regular as a per-glyph fallback for the few symbols Plex lacks (■ □ ●); both have a 0.6em advance, which the ASCII art and egg grid assume. `--mono` is the stack. Two weights only: 400 and 500 (headings); there is no bold, and `font-synthesis: none` stops the browser faking one. Don't use Google-hosted fonts: their subsets drop the box-drawing/block glyphs (U+2500–259F). Plex has no ↵ or ★, so use ↲ for Enter. **Casing is stored exactly as displayed** (no `text-transform`, no JS case changes), so the gui and terminal always match: the site's voice is lowercase, including Danny's name, his own project names, job titles, dates and locations ("waterloo, on"); external entities keep their normal casing (companies, schools, events, products and tech: IESO, City of Waterloo, UofTHacks, GitHub, Next.js) as do acronyms (OCR, AI, BBA, UTC).
-- **Look and feel**: square and solid, with instant or stepped changes; nothing round or trailing. Exceptions: the cursor's short morph and its smooth spin.
+- **Look and feel** (for new UI): square and solid, with instant or stepped changes; nothing round or trailing. Leave the existing smooth motion alone (section jumps, the tooltip's fade, the egg, the cursor's morph and spin).
 - **Project write-ups**: plain words for non-technical readers, real numbers only, team size and role on team projects. Flag new ones in `TODO.MD` as drafts for Danny to edit.
 - **Project pictures**: capture them yourself with `~/Documents/portfolio-media-drafts/shoot.mjs`; Danny approves picks and captions.
 - **React Compiler is on** (`reactCompiler: true` in `next.config.mjs`, `babel-plugin-react-compiler`): it memoizes components, hooks and JSX at build time, so an embedded-shell keystroke re-renders only the shell (measured). Keep it effective: build big JSX pieces outside conditionals (App.jsx builds `header`, `hero`, `projectList`… up front; `ProjectDetail` and `Terminal` stay inline because each is a single element that depends on `view`/`mode`), don't read the clock or other impure values during render, and never add an `eslint-disable` for a react-hooks rule (the compiler then skips that whole component or hook).
@@ -62,7 +62,7 @@ npm run check:browser # drive out/ in headless Chrome (after npm run build; ONLY
 
 **Deploys.** `.github/workflows/pages.yml` runs `lint`, `format:check`, `test`, the GitHub sync, `next build` and `check:head` on every push to `main` (and daily), then deploys `out/` to GitHub Pages; a red check on `main` means nothing was deployed. A separate `repo-check.yml` workflow fails when a repo you own or contribute to is missing from `projects.js` (or a linked one is renamed, archived or gone) without blocking the deploy; leave a repo off the site on purpose in `scripts/repo-check.json`. Read `docs/deploys.md` before changing the workflow, the Dependabot config, Pages settings, the `main` ruleset or alerts, or when the daily deploy stops (60-day pause).
 
-**Tests** (`test/*.test.mjs`) import the app's modules unchanged through `test/hooks.mjs`, which resolves `@/` and extensionless imports like Next does and loads `src/**/*.js` as ESM. Keep the pure libs free of DOM and React so they stay testable. What reads the page or browser storage (the intro plan, the reveal, when sections type in, reduced motion) is pinned by the browser check instead.
+**Tests** (`test/*.test.mjs`) import the app's modules unchanged through `test/hooks.mjs`, which resolves `@/` and extensionless imports like Next does and loads `src/**/*.js` as ESM. Keep the pure libs free of DOM and React so they stay testable. What reads the page or browser storage (the intro plan, the reveal, when sections type in, reduced motion) is pinned by the browser check instead. Never put real contact details in tests or fixtures; use made-up data.
 
 **Browser check** (`scripts/browser-check.mjs`, `npm run check:browser`, local only, not in `pages.yml`): serves `out/` at `/Portfolio/` and drives headless Chrome or Brave over the DevTools protocol, no dependencies (`CHROME=` picks another binary). Build first. It takes several minutes: run it in the background. `ONLY=<part of a case title>` runs matching cases. Each case gets a fresh tab and empty local and session storage, `tab.go` always loads fresh (`tab.hash` is the in-page navigation), and any console error fails it. What it pins and how to write a case: `docs/browser-check.md`.
 
@@ -77,7 +77,6 @@ Open work is tracked in `TODO.MD` (local). The code-level gaps left on purpose (
 - Commit straight to `main`, and push there after Danny's OK; no branches or PRs (personal project). Run `lint`, `format:check`, `test`, `build` and `check:head` first, plus `npm run check:browser` for UI changes or a `next`/`react` bump.
 - Never include a `Co-Authored-By` line in commit messages. Do not credit Claude or any AI as a co-author.
 - Before asking to push, also run `/code-review high` and `mattpocock-skills:code-review`, naming the range as "since <sha>" (a bare SHA is read as that one commit). Check each finding against the code before fixing it.
-- Never put real contact details in tests or fixtures; use made-up data.
 - Before pushing, run `git fetch` and `git log origin/main..HEAD --oneline` and tell Danny about every commit going out that you didn't make this session. After pushing, run `gh run list --limit 5` and report any red run.
 - Commit trailers come from the Claude Code `attribution` setting (empty in Danny's user settings); don't add any by hand.
 
