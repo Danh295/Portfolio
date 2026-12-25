@@ -1876,6 +1876,35 @@ await run(
     );
   },
 );
+// A touch screen keeps :hover on the last thing tapped: a tapped button must not stay filled.
+await run(
+  "a tapped button doesn't stay filled (390×844, touch)",
+  { ...PHONE, mobile: true },
+  async (tab) => {
+    const look = (el) =>
+      tab.evaluate(`(() => {
+      const el = ${el};
+      return { hovered: el.matches(":hover"), bg: getComputedStyle(el).backgroundColor };
+    })()`);
+    const clear = "rgba(0, 0, 0, 0)";
+    await tab.go("#home");
+    await tab.tap(navButton("menu"));
+    await sleep(300);
+    await tab.tap(menuRow("terminal"));
+    await sleep(700);
+    const ls = ROW_BTN(EMBED, "ls");
+    await tab.tap(ls);
+    await sleep(1500);
+    let l = await look(ls);
+    check("the browser still counts ls as hovered", l.hovered, l);
+    check("ls is back to plain", l.bg === clear, l);
+    const folder = `[...document.querySelectorAll('${EMBED} [role="log"] button')].find((b) => b.textContent === "projects/")`;
+    await tab.tap(folder);
+    await sleep(1000);
+    l = await look(folder);
+    check("so is a folder tapped in the output", l.hovered && l.bg === clear, l);
+  },
+);
 await run("no command row in the embedded shell on desktop (1291×808)", DESKTOP, async (tab) => {
   await tab.go("#home");
   await tab.key("`");

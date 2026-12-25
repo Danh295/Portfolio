@@ -51,8 +51,10 @@
   padding: 0 4px;
 }
 
-:global(html:not(.kbd)) .folder:hover .name {
-  background: var(--soft);
+@media (hover: hover) {
+  :global(html:not(.kbd)) .folder:hover .name {
+    background: var(--soft);
+  }
 }
 
 .nameOn {
@@ -83,13 +85,15 @@
   text-align: left;
 }
 
-:global(html:not(.kbd)) .row:hover {
-  background: var(--soft);
-  text-decoration: none; /* the row is a link; the global a:hover underline is for text links */
-}
+@media (hover: hover) {
+  :global(html:not(.kbd)) .row:hover {
+    background: var(--soft);
+    text-decoration: none; /* the row is a link; the global a:hover underline is for text links */
+  }
 
-:global(html:not(.kbd)) .rowOn:hover {
-  text-decoration: none;
+  :global(html:not(.kbd)) .rowOn:hover {
+    text-decoration: none;
+  }
 }
 
 .rowOn {

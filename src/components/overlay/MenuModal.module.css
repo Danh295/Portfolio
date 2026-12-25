@@ -22,8 +22,14 @@
   border-bottom: 0;
 }
 
-.row[aria-pressed="true"],
-:global(html:not(.kbd)) .row:hover {
+.row[aria-pressed="true"] {
   background: var(--fg);
   color: var(--bg);
+}
+
+@media (hover: hover) {
+  :global(html:not(.kbd)) .row:hover {
+    background: var(--fg);
+    color: var(--bg);
+  }
 }

@@ -11,7 +11,7 @@ Personal portfolio site for Danny Hu. Next.js 16 (App Router) + React 19, JavaSc
 - Content lives in `src/data/` and `src/config/`. Each project is a real page (`/Portfolio/projects/<slug>/`); sections are hashes on the home page.
 - **No scroll snap**: page scrolling is native; only section jumps (nav, `1`–`4`, `h`, j/k) land exactly. Don't reintroduce snapping (the measurements are in `docs/gui.md`).
 
-- **Keyboard mode** (`html.kbd`, set by any keypress, cleared by a real mouse move or any click) pauses hover styling: every `:hover` rule is written as `html:not(.kbd) … :hover` (`:global(...)` in modules). Don't use `pointer-events: none` for this; it swallows clicks.
+- **Keyboard mode** (`html.kbd`, set by any keypress, cleared by a real mouse move or any click) pauses hover styling: every `:hover` rule is written as `html:not(.kbd) … :hover` (`:global(...)` in modules), inside `@media (hover: hover)` (a phone keeps `:hover` on the last thing tapped). Don't use `pointer-events: none` for this; it swallows clicks.
 
 ### Reference docs
 

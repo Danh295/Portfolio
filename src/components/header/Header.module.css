@@ -37,8 +37,10 @@
   font-weight: 500;
 }
 
-:global(html:not(.kbd)) .home:hover {
-  text-decoration: none;
+@media (hover: hover) {
+  :global(html:not(.kbd)) .home:hover {
+    text-decoration: none;
+  }
 }
 
 .home .key {
@@ -55,9 +57,11 @@
   flex-wrap: wrap;
 }
 
-:global(html:not(.kbd)) .link:hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
+@media (hover: hover) {
+  :global(html:not(.kbd)) .link:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
 }
 
 .chip {
@@ -87,10 +91,16 @@
 }
 
 /* Stays filled while its panel is open (the embedded shell), same look as hover. */
-.btnOn,
-:global(html:not(.kbd)) .btn:hover {
+.btnOn {
   background: var(--fg);
   color: var(--bg);
+}
+
+@media (hover: hover) {
+  :global(html:not(.kbd)) .btn:hover {
+    background: var(--fg);
+    color: var(--bg);
+  }
 }
 
 .dim {

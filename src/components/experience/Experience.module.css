@@ -17,8 +17,10 @@
   text-align: left;
 }
 
-:global(html:not(.kbd)) .row:hover {
-  background: var(--soft);
+@media (hover: hover) {
+  :global(html:not(.kbd)) .row:hover {
+    background: var(--soft);
+  }
 }
 
 .rowOn {

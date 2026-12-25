@@ -95,10 +95,12 @@
   opacity: 0.6;
 }
 
-:global(html:not(.kbd)) .bar button:hover,
-:global(html:not(.kbd)) .bar a:hover {
-  background: var(--fg);
-  color: var(--bg);
+@media (hover: hover) {
+  :global(html:not(.kbd)) .bar button:hover,
+  :global(html:not(.kbd)) .bar a:hover {
+    background: var(--fg);
+    color: var(--bg);
+  }
 }
 
 .zoom {
@@ -212,8 +214,10 @@
   z-index: 2;
 }
 
-:global(html:not(.kbd)) .link:hover {
-  outline: 1px solid #000;
+@media (hover: hover) {
+  :global(html:not(.kbd)) .link:hover {
+    outline: 1px solid #000;
+  }
 }
 
 .link:focus-visible {

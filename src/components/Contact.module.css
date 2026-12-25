@@ -23,7 +23,9 @@
   cursor: pointer;
 }
 
-:global(html:not(.kbd)) .copy:hover {
-  background: var(--fg);
-  color: var(--bg);
+@media (hover: hover) {
+  :global(html:not(.kbd)) .copy:hover {
+    background: var(--fg);
+    color: var(--bg);
+  }
 }

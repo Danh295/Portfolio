@@ -87,14 +87,16 @@
   color: var(--bg);
 }
 
-:global(html:not(.kbd)) .more.moreOn:hover {
-  color: var(--bg);
-}
+@media (hover: hover) {
+  :global(html:not(.kbd)) .more.moreOn:hover {
+    color: var(--bg);
+  }
 
-:global(html:not(.kbd)) .more:hover {
-  color: var(--fg);
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  :global(html:not(.kbd)) .more:hover {
+    color: var(--fg);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
 }
 
 .lead {
@@ -300,17 +302,30 @@
 }
 
 /* Hovering it looks exactly like having it selected. */
-:global(html:not(.kbd)) .pressStart:hover,
 .pressStart.pressStartOn {
   background: var(--fg);
   color: var(--bg);
   animation: none;
 }
 
-:global(html:not(.kbd)) .pressStart:hover .pressKey,
+@media (hover: hover) {
+  :global(html:not(.kbd)) .pressStart:hover {
+    background: var(--fg);
+    color: var(--bg);
+    animation: none;
+  }
+}
+
 .pressStartOn .pressKey {
   color: inherit;
   opacity: 0.7;
+}
+
+@media (hover: hover) {
+  :global(html:not(.kbd)) .pressStart:hover .pressKey {
+    color: inherit;
+    opacity: 0.7;
+  }
 }
 
 .pressKey {
@@ -394,8 +409,10 @@
   background: var(--bg);
 }
 
-:global(html:not(.kbd)) .rulesChip:hover {
-  color: var(--fg);
+@media (hover: hover) {
+  :global(html:not(.kbd)) .rulesChip:hover {
+    color: var(--fg);
+  }
 }
 
 .rulesChip.rulesChipOn {
@@ -433,16 +450,28 @@
   color: var(--fg);
 }
 
-:global(html:not(.kbd)) .act:hover,
 .act.actOn {
   background: var(--fg);
   color: var(--bg);
 }
 
-:global(html:not(.kbd)) .act:hover .pressKey,
+@media (hover: hover) {
+  :global(html:not(.kbd)) .act:hover {
+    background: var(--fg);
+    color: var(--bg);
+  }
+}
+
 .actOn .pressKey {
   color: inherit;
   opacity: 0.7;
+}
+
+@media (hover: hover) {
+  :global(html:not(.kbd)) .act:hover .pressKey {
+    color: inherit;
+    opacity: 0.7;
+  }
 }
 
 .actOn {

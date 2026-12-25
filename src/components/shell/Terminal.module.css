@@ -40,9 +40,11 @@
   border: 1px solid var(--line);
 }
 
-:global(html:not(.kbd)) .exit:hover {
-  background: var(--fg);
-  color: var(--bg);
+@media (hover: hover) {
+  :global(html:not(.kbd)) .exit:hover {
+    background: var(--fg);
+    color: var(--bg);
+  }
 }
 
 .banner {

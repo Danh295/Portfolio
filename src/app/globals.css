@@ -179,9 +179,11 @@ a {
   text-decoration: none;
 }
 
-html:not(.kbd) a:hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
+@media (hover: hover) {
+  html:not(.kbd) a:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
 }
 
 button {

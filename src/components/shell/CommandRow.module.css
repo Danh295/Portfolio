@@ -47,14 +47,21 @@
   color: var(--fg);
 }
 
-:global(html:not(.kbd)) .command:hover {
-  background: var(--fg);
-  color: var(--bg);
+@media (hover: hover) {
+  :global(html:not(.kbd)) .command:hover {
+    background: var(--fg);
+    color: var(--bg);
+  }
 }
 
-:global(html:not(.kbd)) .command:hover .mid,
 .on .mid {
   color: inherit;
+}
+
+@media (hover: hover) {
+  :global(html:not(.kbd)) .command:hover .mid {
+    color: inherit;
+  }
 }
 
 /* A command is typing itself into the prompt. */

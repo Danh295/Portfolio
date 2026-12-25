@@ -18,25 +18,42 @@ const files = (ext) => {
 
 // Keyboard mode (html.kbd) pauses hover styling, so every selector with :hover starts with
 // html:not(.kbd) (:global(...) in a module); a bare one lights up under a still mouse while the
-// keys drive the page.
+// keys drive the page. And each sits in @media (hover: hover): a phone keeps :hover on
+// the last thing tapped, so without it a tapped button stays filled until the next tap.
 function bareHovers(css) {
-  const preludes = css.replace(/\/\*[\s\S]*?\*\//g, "").match(/[^{}]+(?=\{)/g) ?? [];
-  return preludes
-    .flatMap((p) => p.split(","))
-    .map((s) => s.trim())
-    .filter((s) => !s.startsWith("@")) // an at-rule's prelude, such as @media (hover:hover)
-    .filter((s) => s.includes(":hover"))
-    .filter((s) => !/^(:global\()?html:not\(\.kbd\)/.test(s));
+  const bad = [];
+  const open = []; // the preludes of the blocks around this point
+  for (const [, prelude, brace] of css
+    .replace(/\/\*[\s\S]*?\*\//g, "")
+    .matchAll(/([^{};]*)([{};])/g)) {
+    if (brace === "}") open.pop();
+    if (brace !== "{") continue;
+    const p = prelude.trim();
+    const mouse = open.some((o) => /^@media \(hover: ?hover\)$/.test(o));
+    open.push(p);
+    if (p.startsWith("@")) continue; // an at-rule's prelude, such as @media (hover: hover)
+    for (const sel of p.split(",").map((x) => x.trim()))
+      if (sel.includes(":hover") && !(mouse && /^(:global\()?html:not\(\.kbd\)/.test(sel)))
+        bad.push(sel);
+  }
+  return bad;
 }
 
-test("bareHovers finds a hover rule without the keyboard-mode guard", () => {
-  assert.deepEqual(bareHovers("a:hover { x: 1 } html:not(.kbd) b:hover { x: 1 }"), ["a:hover"]);
-  assert.deepEqual(bareHovers(":global(html:not(.kbd)) .x:hover, .y:hover {}"), [".y:hover"]);
+test("bareHovers finds a hover rule without the keyboard-mode guard or outside a mouse's query", () => {
+  const mouse = (css) => `@media (hover: hover) { ${css} }`;
+  const ok = "html:not(.kbd) b:hover";
+  assert.deepEqual(bareHovers(mouse(`a:hover { x: 1; y: 2 } ${ok} { x: 1 }`)), ["a:hover"]);
+  assert.deepEqual(bareHovers(mouse(":global(html:not(.kbd)) .x:hover, .y:hover {}")), [
+    ".y:hover",
+  ]);
   assert.deepEqual(bareHovers("/* .z:hover {} */ @media (hover: hover) { .a { x: 1 } }"), []);
-  assert.deepEqual(bareHovers("@media (hover:hover) { html:not(.kbd) .a:hover { x: 1 } }"), []);
+  assert.deepEqual(bareHovers(mouse(`${ok} { x: 1 }`)), []);
+  assert.deepEqual(bareHovers(`${ok} { x: 1 }`), [ok]);
+  assert.deepEqual(bareHovers(`${mouse(".a { x: 1 }")} ${ok} { x: 1 }`), [ok], "after the query");
+  assert.deepEqual(bareHovers(`@media (hover: none) { ${ok} { x: 1 } }`), [ok]);
 });
 
-test("every :hover rule is gated on html:not(.kbd)", () => {
+test("every :hover rule is gated on html:not(.kbd), inside @media (hover: hover)", () => {
   const bad = files(/\.css$/).flatMap(([f, css]) => bareHovers(css).map((s) => `${f}: ${s}`));
   assert.deepEqual(bad, []);
 });

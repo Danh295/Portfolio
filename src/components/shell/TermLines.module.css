@@ -33,11 +33,13 @@
   margin-top: 4px;
 }
 
-:global(html:not(.kbd)) .hint:hover,
-:global(html:not(.kbd)) .lsItem:hover,
-:global(html:not(.kbd)) .treeBtn:hover {
-  background: var(--fg);
-  color: var(--bg);
+@media (hover: hover) {
+  :global(html:not(.kbd)) .hint:hover,
+  :global(html:not(.kbd)) .lsItem:hover,
+  :global(html:not(.kbd)) .treeBtn:hover {
+    background: var(--fg);
+    color: var(--bg);
+  }
 }
 
 .bang {
@@ -168,8 +170,10 @@
   gap: 12px;
 }
 
-:global(html:not(.kbd)) .bar.term:hover {
-  background: var(--soft);
+@media (hover: hover) {
+  :global(html:not(.kbd)) .bar.term:hover {
+    background: var(--soft);
+  }
 }
 
 .barGlyphs {

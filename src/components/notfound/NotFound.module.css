@@ -51,8 +51,10 @@
   cursor: pointer;
 }
 
-:global(html:not(.kbd)) .keys:hover {
-  color: var(--fg);
+@media (hover: hover) {
+  :global(html:not(.kbd)) .keys:hover {
+    color: var(--fg);
+  }
 }
 
 .egg {
@@ -76,8 +78,10 @@
   visibility: hidden;
 }
 
-:global(html:not(.kbd)) .again:hover {
-  color: var(--fg);
+@media (hover: hover) {
+  :global(html:not(.kbd)) .again:hover {
+    color: var(--fg);
+  }
 }
 
 .pre {
@@ -106,13 +110,15 @@
   border: 1px solid var(--fg);
 }
 
-:global(html:not(.kbd)) .home:hover {
-  background: var(--fg);
-  color: var(--bg);
-  text-decoration: none;
-}
+@media (hover: hover) {
+  :global(html:not(.kbd)) .home:hover {
+    background: var(--fg);
+    color: var(--bg);
+    text-decoration: none;
+  }
 
-:global(html:not(.kbd)) .home:hover .dim {
-  color: inherit;
-  opacity: 0.7;
+  :global(html:not(.kbd)) .home:hover .dim {
+    color: inherit;
+    opacity: 0.7;
+  }
 }

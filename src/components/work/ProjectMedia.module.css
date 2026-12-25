@@ -42,8 +42,10 @@
   cursor: pointer;
 }
 
-:global(html:not(.kbd)) .still:hover {
-  border-color: var(--fg);
+@media (hover: hover) {
+  :global(html:not(.kbd)) .still:hover {
+    border-color: var(--fg);
+  }
 }
 
 .still picture,

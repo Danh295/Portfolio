@@ -70,7 +70,9 @@
   cursor: pointer;
 }
 
-:global(html:not(.kbd)) .retry:hover {
-  background: var(--fg);
-  color: var(--bg);
+@media (hover: hover) {
+  :global(html:not(.kbd)) .retry:hover {
+    background: var(--fg);
+    color: var(--bg);
+  }
 }

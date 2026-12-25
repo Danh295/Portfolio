@@ -34,8 +34,10 @@
   position: relative;
 }
 
-:global(html:not(.kbd)) .row:hover {
-  background: var(--soft);
+@media (hover: hover) {
+  :global(html:not(.kbd)) .row:hover {
+    background: var(--soft);
+  }
 }
 
 /* The j/k selection (and the row focus follows): inverted like the project and role rows. */
@@ -112,16 +114,28 @@
   color: var(--mid);
 }
 
-:global(html:not(.kbd)) .proj:hover,
 .proj:focus-visible {
   background: var(--fg);
   color: var(--bg);
   outline: none;
 }
 
-:global(html:not(.kbd)) .proj:hover .dim,
+@media (hover: hover) {
+  :global(html:not(.kbd)) .proj:hover {
+    background: var(--fg);
+    color: var(--bg);
+    outline: none;
+  }
+}
+
 .proj:focus-visible .dim {
   color: inherit;
+}
+
+@media (hover: hover) {
+  :global(html:not(.kbd)) .proj:hover .dim {
+    color: inherit;
+  }
 }
 
 .rest {

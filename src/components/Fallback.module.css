@@ -29,7 +29,9 @@
   cursor: pointer;
 }
 
-:global(html:not(.kbd)) .action:hover {
-  background: var(--fg);
-  color: var(--bg);
+@media (hover: hover) {
+  :global(html:not(.kbd)) .action:hover {
+    background: var(--fg);
+    color: var(--bg);
+  }
 }

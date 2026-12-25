@@ -46,9 +46,11 @@
   padding: 2px 8px;
 }
 
-:global(html:not(.kbd)) .close:hover {
-  background: var(--fg);
-  color: var(--bg);
+@media (hover: hover) {
+  :global(html:not(.kbd)) .close:hover {
+    background: var(--fg);
+    color: var(--bg);
+  }
 }
 
 .dim {
