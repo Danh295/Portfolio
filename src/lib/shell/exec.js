@@ -5,7 +5,7 @@
 //   mode "embed" — the mini shell opened with ` in gui mode (`exit` closes it)
 //
 // Output lines are { t, ... } where t is one of:
-//   cmd txt sec dim hint err h kv help link ls dir file exp bar egg art
+//   cmd txt subhead dim hint err h kv help link ls dir file exp bar egg art
 // (hint: `text` is shown, `cmd` runs when it differs: a path from ~, for a tap from any folder)
 // (art: `{ key, alt, caption }`, a project's picture: the line component loads its ASCII grid and
 // fits it to the screen's width)
@@ -56,7 +56,7 @@ export function createShell(data) {
       ...resume.links.map((l) => ({ t: "link", k: l.kind, href: l.href, text: l.text })),
     ];
     const section = (s, entry) => {
-      o.push({ t: "sec", text: "\n" + s.heading });
+      o.push({ t: "subhead", text: "\n" + s.heading });
       s.entries.forEach(entry);
     };
     const bullets = (e) => e.bullets.forEach((b) => o.push({ t: "dim", text: "  – " + b }));

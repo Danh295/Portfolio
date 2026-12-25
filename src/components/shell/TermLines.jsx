@@ -37,7 +37,7 @@ export default function TermLines({
             {l.text}
           </div>
         );
-      case "sec":
+      case "subhead":
         return (
           <div key={key} className={`${styles.txt} ${styles.bold} ${v}`}>
             {l.text}

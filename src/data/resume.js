@@ -1,7 +1,8 @@
 // The resume's text, copied by hand from public/Danny_s_Resume.pdf for the shell's resume.md.
 // After replacing the PDF, edit this to match: test/resume.test.mjs reads both and compares the
-// strings here, in the order they're written (`href` and `kind` aside), with the PDF's text. So
-// the keys stay in the page's order. Casing is the site's voice, like the rest of src/data.
+// strings here, in the order they're written, with the PDF's text, and each `href` with its links
+// (`kind` is the shell's own label). So the keys stay in the page's order. Casing is the site's
+// voice, like the rest of src/data.
 
 export const resume = {
   name: "danny hu",

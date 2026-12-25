@@ -1893,12 +1893,13 @@ await run(
   "cat resume.md from the embedded row (390×844, touch)",
   { ...PHONE, mobile: true },
   async (tab) => {
-    await tab.go("#home");
+    await tab.go("#skills"); // scrolled, so a jump to the top would show
     await tab.tap(navButton("menu"));
     await sleep(300);
     await tab.tap(menuRow("terminal"));
     await sleep(700);
     const y = await tab.evaluate("Math.round(scrollY)");
+    check("premise: the page is scrolled", y > 500, { y });
     await tab.evaluate(`${ROW(EMBED)}.scrollLeft = 1e4`);
     await sleep(100);
     await tab.tap(ROW_BTN(EMBED, "cat resume.md"));

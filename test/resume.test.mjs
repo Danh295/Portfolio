@@ -87,15 +87,17 @@ test("the resume page and the PDF file are two addresses", () => {
 });
 
 // src/data/resume.js is a hand copy of the PDF (the shell's resume.md): its strings, read in order,
-// must say what the PDF says. Capitals, punctuation and spacing are the site's own business.
+// must say what the PDF says. Capitals, spacing and punctuation are the site's own business,
+// except in a figure (below).
 const letters = (s) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
 const strings = (v) =>
   typeof v === "string"
     ? [v]
     : Object.entries(v).flatMap(([k, x]) => (k === "href" || k === "kind" ? [] : strings(x)));
 
-// Dots and percent signs change a figure, so the figures are compared as written too.
-const figures = (s) => s.match(/\d+(?:[.,]\d+)*%?/g);
+// The signs in "$2,000+", "92.3%" and "~30" change a figure, so figures are compared as written.
+// The PDF's tilde is the maths one.
+const figures = (s) => s.replaceAll("∼", "~").match(/[$~]?\d+(?:[.,]\d+)*[%+]?/g);
 
 test("resume.md's text, figures and links are the PDF's", async () => {
   const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
