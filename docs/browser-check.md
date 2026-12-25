@@ -17,3 +17,19 @@ Read before adding or changing a case in scripts/browser-check.mjs. Moved from C
 - When a page script throws, the failure now carries the page's own error text (the first line of the exception), not only the start of the expression: a selector that matched the terminal banner instead of the art wrapper showed up as `Cannot read properties of null`.
 - Prove a case can fail. The `project media: the reveal goes in steps` case was checked by changing the reveal to 60 steps and rebuilding (it saw all eleven shares and failed); then it was put back.
 - Don't select by CSS-module class name (`[class*="Intro-module"]`): Next 16.4 changed the generated names to `_hash_name`, and a selector that stopped matching made `openTerm` stop waiting for the intro, which then swallowed the case's keys (the egg cases failed). Use a data attribute or class the app sets itself (`html[data-loading]` while the intro plays, `boot-intro`).
+
+## Running it reliably
+
+- Leftover headless browsers make runs slow and flaky: `pkill -f "Brave Browser --headless=new"` before and after. Don't rebuild `out/` during a run.
+- Trust the `all checks passed` line, not a wrapper's exit code. Rerun a stalled case alone, twice, before blaming the change.
+- In a new git worktree, run `npx npm@11.19.0 ci` first: Turbopack refuses a symlinked `node_modules`.
+
+## Measuring speed
+
+- Compare variants in the same session, 3-4 runs each. Absolute numbers don't carry between sessions.
+- The local server sends uncompressed files and GitHub Pages sends gzip, so slow-network lab numbers overstate transfer by about 2.6x.
+
+## Checking on real devices
+
+- iPhone: run `node serve.mjs` in `~/mobile-test-tools`, then `cloudflared tunnel --url http://localhost:3100 --no-autoupdate`. The address is public while it runs, so stop it afterwards.
+- DevTools' device toolbar emulates touch, so pointer and hover checks misreport while it is on. Turn it off (Cmd+Shift+M) first.
