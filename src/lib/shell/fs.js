@@ -29,11 +29,11 @@ export function resolve(cwd, p) {
 }
 
 /**
- * data = { projects, categories, experience, skills, site, about }
+ * data = { projects, categories, experience, skills, site, about, resume }
  *   skills: output of buildSkills() (src/lib/skills.js)
  */
 export function createFs(data) {
-  const { projects, categories, experience, skills, site, about } = data;
+  const { projects, categories, experience, skills, site, about, resume } = data;
 
   const root = {
     t: "dir",
@@ -44,6 +44,8 @@ export function createFs(data) {
       egg: { t: "file", k: "bin" },
       experience: { t: "dir", c: {} },
       projects: { t: "dir", c: {} },
+      // Before the .pdf: a bare `cat resume` takes the first home file of that name.
+      "resume.md": { t: "file", k: "resume" },
       "resume.pdf": { t: "file", k: "pdf" },
       skills: { t: "dir", c: {} },
     },
@@ -183,6 +185,27 @@ export function createFs(data) {
           "",
           '"this is an executable — :q, then: ./egg"',
         ];
+      case "resume": {
+        const { name, links, education, skills: stack, experience: jobs, projects: built } = resume;
+        const section = (s, body) => ["", "## " + s.heading, ...s.entries.flatMap(body)];
+        const bullets = (e) => e.bullets.map((b) => "- " + b);
+        return [
+          "# " + name,
+          ...links.map((l) => l.text),
+          ...section(education, (e) => ["### " + e.school, e.degree, e.dates + " · " + e.loc]),
+          ...section(stack, (e) => [e.label + ": " + e.value]),
+          ...section(jobs, (e) => [
+            "### " + e.title + " @ " + e.org,
+            e.dates + " · " + e.loc,
+            ...bullets(e),
+          ]),
+          ...section(built, (e) => [
+            "### " + e.name + " " + e.note,
+            e.date + " · " + e.stack,
+            ...bullets(e),
+          ]),
+        ];
+      }
       case "eggrc":
         return ["# ~/.eggrc", "boil_time=6.5m", "ice_bath=true", "yolk=jammy", "salt=flaky"];
       case "proj": {

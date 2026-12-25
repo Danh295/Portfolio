@@ -5,7 +5,7 @@
 //   mode "embed" — the mini shell opened with ` in gui mode (`exit` closes it)
 //
 // Output lines are { t, ... } where t is one of:
-//   cmd txt dim hint err h kv help link ls dir file exp bar egg art
+//   cmd txt sec dim hint err h kv help link ls dir file exp bar egg art
 // (hint: `text` is shown, `cmd` runs when it differs: a path from ~, for a tap from any folder)
 // (art: `{ key, alt, caption }`, a project's picture: the line component loads its ASCII grid and
 // fits it to the screen's width)
@@ -22,9 +22,9 @@ const own = (table, key) => (Object.hasOwn(table, key) ? table[key] : undefined)
 
 const noProto = (href) => href.replace(/^https?:\/\//, "").replace(/\/$/, "");
 
-/** data = { projects, categories, experience, skills, site, about, intro, whoamiFacts } */
+/** data = { projects, categories, experience, skills, site, about, resume, intro, whoamiFacts } */
 export function createShell(data) {
-  const { projects, categories, experience, skills, site, intro, whoamiFacts } = data;
+  const { projects, categories, experience, skills, site, resume, intro, whoamiFacts } = data;
   const fs = createFs(data);
   const { project, projPath, getNode, findFile, sortKeys, fileLines } = fs;
 
@@ -46,6 +46,43 @@ export function createShell(data) {
       if (m.private) o.push({ t: "txt", text: LOCKED }, { t: "dim", text: "  " + m.private });
       else o.push({ t: "art", key: mediaKey(p.slug, m.file), alt: m.alt, caption: m.caption });
     });
+    return o;
+  }
+
+  // `cat resume.md`: the resume's text, ending on the way to the PDF.
+  function resumeLines() {
+    const o = [
+      { t: "h", text: resume.name },
+      ...resume.links.map((l) => ({ t: "link", k: l.kind, href: l.href, text: l.text })),
+    ];
+    const section = (s, entry) => {
+      o.push({ t: "sec", text: "\n" + s.heading });
+      s.entries.forEach(entry);
+    };
+    const bullets = (e) => e.bullets.forEach((b) => o.push({ t: "dim", text: "  – " + b }));
+    section(resume.education, (e) =>
+      o.push(
+        { t: "txt", text: e.school },
+        { t: "txt", text: e.degree },
+        { t: "dim", text: e.dates + " · " + e.loc },
+      ),
+    );
+    section(resume.skills, (e) => o.push({ t: "kv", k: e.label, v: e.value }));
+    section(resume.experience, (e) => {
+      o.push(
+        { t: "txt", text: e.title + " @ " + e.org },
+        { t: "dim", text: e.dates + " · " + e.loc },
+      );
+      bullets(e);
+    });
+    section(resume.projects, (e) => {
+      o.push(
+        { t: "txt", text: e.name + " " + e.note },
+        { t: "dim", text: e.date + " · " + e.stack },
+      );
+      bullets(e);
+    });
+    o.push({ t: "hint", text: "xdg-open resume.pdf", cmd: "xdg-open ~/resume.pdf" });
     return o;
   }
 
@@ -83,10 +120,14 @@ export function createShell(data) {
           { t: "link", k: "URL;TYPE=linkedin", href: site.linkedin, text: noProto(site.linkedin) },
         );
         break;
+      case "resume":
+        out.push(...resumeLines());
+        break;
       case "pdf":
         out.push(
           { t: "err", text: "cat: " + name + ": binary file" },
           { t: "hint", text: "xdg-open " + name, cmd: "xdg-open " + pstr(parts) },
+          { t: "hint", text: "cat resume.md", cmd: "cat ~/resume.md" },
         );
         break;
       case "bin":
@@ -401,7 +442,7 @@ export function createShell(data) {
           out.push({ t: "hint", text: "./egg" });
           break;
         }
-        if (f.node.k === "pdf") {
+        if (f.node.k === "pdf" || f.node.k === "resume") {
           fx.href = site.resume;
           out.push({ t: "link", k: "opening", href: site.resume, text: "resume.pdf ↗" });
         } else if (f.node.k === "proj") {

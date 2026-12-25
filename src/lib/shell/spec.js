@@ -62,7 +62,7 @@ export const HELP = {
     ["ls [-la] [dir]", "list files"],
     ["cd [dir]", "change directory (cd .., cd ~)"],
     ["tree [dir]", "directory tree"],
-    ["cat <file…>", "print files"],
+    ["cat <file…>", "print files (cat resume.md)"],
     ["vim <file>", "open a file in vim (less works too)"],
     ["grep <term>", "search projects"],
     ["xdg-open <file>", "open resume.pdf or a project's links"],

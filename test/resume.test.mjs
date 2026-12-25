@@ -92,7 +92,7 @@ const letters = (s) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
 const strings = (v) =>
   typeof v === "string"
     ? [v]
-    : Object.entries(v).flatMap(([k, x]) => (k === "href" ? [] : strings(x)));
+    : Object.entries(v).flatMap(([k, x]) => (k === "href" || k === "kind" ? [] : strings(x)));
 
 test("resume.md's text is the PDF's", async () => {
   const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");

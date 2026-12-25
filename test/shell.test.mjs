@@ -4,6 +4,7 @@ import { resolve } from "@/lib/shell/fs";
 import { shell } from "@/lib/shell";
 import { histStep } from "@/lib/shell/history";
 import { commandRow } from "@/lib/shell/spec";
+import { site } from "@/config/site";
 
 const run = (line, cwd = []) => shell.runLine(line, "embed", { cwd });
 const errs = (r) => r.out.filter((l) => l.t === "err").map((l) => l.text);
@@ -220,4 +221,41 @@ test("xdg-open on the egg suggests ./egg, however it was named", () => {
     assert.equal(h.text, "./egg", line);
     assert.deepEqual(errs(run(h.cmd ?? h.text, cwd)), [], line);
   }
+});
+
+test("cat resume.md prints the resume, however it's named, and leaves the page alone", () => {
+  for (const line of ["cat resume.md", "cat resume"]) {
+    const r = run(line);
+    assert.deepEqual(errs(r), [], line);
+    const said = r.out.map((l) => [l.text, l.k, l.v].filter(Boolean).join(" ")).join("\n");
+    assert.match(said, /danny hu[^]*education[^]*technical skills[^]*IESO[^]*opera ai/, line);
+    assert.ok(r.out.some((l) => l.t === "link" && /github\.com\/Danh295$/.test(l.href)));
+    assert.deepEqual(r.fx, {}, "no section to scroll to");
+    const hint = r.out.at(-1);
+    assert.deepEqual([hint.t, hint.text], ["hint", "xdg-open resume.pdf"]);
+    assert.equal(run(hint.cmd, ["skills"]).fx.href, site.resume);
+  }
+});
+
+test("xdg-open opens the resume page for either resume file", () => {
+  for (const line of ["xdg-open resume.pdf", "xdg-open resume.md", "xdg-open resume"])
+    assert.equal(run(line).fx.href, site.resume, line);
+});
+
+test("resume.pdf sends you to the text copy, and vim shows it as markdown", () => {
+  for (const out of [run("cat resume.pdf").out, run("vim resume.pdf").out])
+    assert.ok(out.some((l) => l.t === "hint" && l.cmd === "cat ~/resume.md"));
+  const { lines } = shell.runLine("vim resume.md", "term", { cwd: [] }).fx.vim;
+  assert.equal(lines[0], "# danny hu");
+  assert.ok(lines.includes("## education"));
+  assert.ok(lines.some((l) => l.startsWith("- developing a Python")));
+});
+
+test("ls and help name resume.md", () => {
+  const names = run("ls")
+    .out.at(-1)
+    .items.map((i) => i.label);
+  assert.ok(names.indexOf("resume.md") < names.indexOf("resume.pdf"), names.join(" "));
+  const [help] = run("help").out.filter((l) => l.t === "help");
+  assert.ok(help.left.some(([, what]) => what.includes("resume.md")));
 });

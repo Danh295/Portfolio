@@ -32,6 +32,20 @@ _Avoid_: modal, dialog, overlay (the overlay folder also holds the intro, cursor
 The boot animation, once per browser session: a boot log, then the _reveal_, which uncovers the page line by line. Deep links skip it.
 _Avoid_: splash, loader
 
+## Resume
+
+**Resume**:
+The one-page PDF. It is the original: its own picks of jobs and projects, in its own words.
+_Avoid_: CV
+
+**Resume page**:
+The site's viewer for the resume, at `/Portfolio/resume/`.
+_Avoid_: resume (when the viewer is meant)
+
+**resume.md**:
+The shell's text copy of the resume. It says what the resume says, which can differ from how a project page tells the same work.
+_Avoid_: resume view
+
 ## Keyboard
 
 **Stop**:

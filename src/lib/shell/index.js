@@ -3,6 +3,7 @@ import { site } from "@/config/site";
 import { projects, projectCategories } from "@/data/projects";
 import { experienceEntries } from "@/data/experience";
 import { about, homeContent, whoamiFacts, coreTechStack, courses } from "@/data/home";
+import { resume } from "@/data/resume";
 import { buildItems, buildSkills } from "@/lib/skills";
 import { createShell } from "./exec";
 
@@ -18,6 +19,7 @@ export const shell = createShell({
   skills,
   site,
   about,
+  resume,
   intro: homeContent.intro,
   whoamiFacts,
 });
