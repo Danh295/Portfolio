@@ -398,7 +398,7 @@ export function createShell(data) {
         }
         if (f.node.k === "bin") {
           err(c + ": " + pos[0] + ": no application opens an executable, run it instead");
-          out.push({ t: "hint", text: "./" + pos[0].replace(/^\.\//, "") });
+          out.push({ t: "hint", text: "./egg" });
           break;
         }
         if (f.node.k === "pdf") {

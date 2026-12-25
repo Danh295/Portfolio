@@ -207,3 +207,17 @@ test("a try: line works from any folder, not only where it was printed", () => {
     assert.deepEqual(errs(run(hint.cmd ?? hint.text, ["skills"])), [], hint.text);
   }
 });
+
+test("xdg-open on the egg suggests ./egg, however it was named", () => {
+  const hint = (line, cwd) => run(line, cwd).out.find((l) => l.t === "hint");
+  for (const [line, cwd] of [
+    ["xdg-open egg", []],
+    ["xdg-open ./egg", []],
+    ["xdg-open ../egg", ["projects"]],
+    ["xdg-open ~/egg", ["projects"]],
+  ]) {
+    const h = hint(line, cwd);
+    assert.equal(h.text, "./egg", line);
+    assert.deepEqual(errs(run(h.cmd ?? h.text, cwd)), [], line);
+  }
+});
