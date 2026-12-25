@@ -119,6 +119,14 @@ test("revealCount: reduced motion is three coarse steps", () => {
   assert.equal(revealCount(600, cfg, 90), 90);
 });
 
+test("revealCount: the first step clears every blank cell, the others share out the ink", () => {
+  const cfg = { ms: 600, steps: 6, blank: 900 };
+  assert.deepEqual(
+    [100, 200, 300, 400, 500, 600].map((t) => revealCount(t, cfg, 1000)),
+    [900, 920, 940, 960, 980, 1000],
+  );
+});
+
 test("scrambleFrame: junk while it runs, the locked message once it is done", () => {
   const w = 40,
     h = 5;

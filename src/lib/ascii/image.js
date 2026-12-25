@@ -91,12 +91,16 @@ export function revealOrder(text, seed) {
 }
 
 /**
- * How many of `n` cells are uncovered `elapsed` ms into a reveal of `ms` in `steps` equal steps
- * (stepped, no easing: nothing moves between steps; reduced motion uses 3 steps).
+ * How many of `n` cells are uncovered `elapsed` ms into a reveal of `ms` in `steps` steps
+ * (stepped, no easing: nothing moves between steps; reduced motion uses 3). The first step
+ * clears all `blank` cells (at least an equal share), and the others split what is left, so
+ * the ink thins out over the whole reveal however little of the cover it is.
  */
-export function revealCount(elapsed, { ms, steps }, n) {
+export function revealCount(elapsed, { ms, steps, blank = 0 }, n) {
   const step = Math.min(steps, Math.max(0, Math.floor(elapsed / (ms / steps))));
-  return Math.round((step / steps) * n);
+  if (!step) return 0;
+  const first = Math.max(blank, Math.round(n / steps));
+  return first + Math.round(((step - 1) / (steps - 1)) * (n - first));
 }
 
 // The private placeholder: a block of junk that settles on this line.

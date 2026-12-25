@@ -5329,7 +5329,7 @@ const SEEN = (ms) => `(async () => {
   ${INTO_VIEW};
   while (performance.now() - t0 < ${ms}) {
     const st = ${COVER};
-    if (st.coverShown && st.frac > 0 && st.frac < 1) seen.set(st.frac, st.ink);
+    if (st.coverShown && st.frac > 0 && st.phase !== "done") seen.set(st.frac, st.ink);
     await new Promise((r) => setTimeout(r, 25));
   }
   return JSON.stringify([...seen]);
@@ -5388,15 +5388,34 @@ await run(
     const seen = JSON.parse(await tab.evaluate(SEEN(1500)));
     check(
       "it passes through a few partial states (6 steps, at most 5 between)",
-      seen.length >= 2 && seen.length <= 5,
+      seen.length >= 3 && seen.length <= 5,
       { seen },
     );
-    const half = seen.find(([frac]) => frac >= 0.3 && frac <= 0.7);
     check(
-      "halfway through, most of the drawing is still there",
-      half && half[1] >= before.ink * 0.8,
+      "the blank cells go first: the first step leaves the drawing whole",
+      seen[0]?.[1] >= before.ink * 0.97,
       { ink: before.ink, seen },
     );
+    check(
+      "then the ink thins out step by step",
+      seen.slice(1).every((s, i) => s[1] < seen[i][1]),
+      { seen },
+    );
+  },
+);
+
+await run(
+  "project media: a sliver of a still on screen doesn't uncover it (1291×300)",
+  SHORT,
+  async (tab) => {
+    await mediaPage(tab);
+    // Leave a tenth of it above the bottom edge.
+    await tab.evaluate(`(() => { const r = ${MEDIA_STILL}.getBoundingClientRect();
+      scrollBy(0, r.top - innerHeight + r.height / 10); })()`);
+    await sleep(1400);
+    const st = await tab.evaluate(COVER);
+    check("premise: part of it is on screen", !st.below, st);
+    check("and it stays covered", st.phase === "idle" && st.frac === 0, st);
   },
 );
 

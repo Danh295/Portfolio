@@ -15,7 +15,7 @@ Read before adding or changing a case in scripts/browser-check.mjs, measuring sp
 - Each case has a time limit (`CASE_LIMIT_MS`, 180s): a stalled DevTools call fails that case and the run goes on. `CASE_LIMIT_MS=1` fails any case, to see it work.
 - A full run takes several minutes: run it in the background, and use `ONLY=` while working on one case.
 - When a page script throws, the failure now carries the page's own error text (the first line of the exception), not only the start of the expression: a selector that matched the terminal banner instead of the art wrapper showed up as `Cannot read properties of null`.
-- Prove a case can fail. The `project media: the reveal goes in steps` case was checked by changing the reveal to 60 steps and rebuilding (it saw all eleven shares and failed); then it was put back.
+- Prove a case can fail. The `project media: the reveal goes in steps, blank cells first and the ink last` case was checked by removing the sort in `revealOrder` and rebuilding (the drawing was eaten from the first step and it failed); then it was put back.
 - Don't select by CSS-module class name (`[class*="Intro-module"]`): Next 16.4 changed the generated names to `_hash_name`, and a selector that stopped matching made `openTerm` stop waiting for the intro, which then swallowed the case's keys (the egg cases failed). Use a data attribute or class the app sets itself (`html[data-loading]` while the intro plays, `boot-intro`).
 
 ## Running it reliably

@@ -39,7 +39,7 @@ function Still({ item, sizes }) {
   const coverRef = useRef(null);
   const fracRef = useRef(0); // how much of the cover is uncovered (0..1)
   const paintRef = useRef(null);
-  const cellsRef = useRef(0);
+  const cellsRef = useRef({ n: 1, blank: 0 });
   const orderRef = useRef(null);
   const timerRef = useRef(0);
   const startedRef = useRef(false); // one reveal per still
@@ -82,21 +82,21 @@ function Still({ item, sizes }) {
           const g = rows[r][c];
           if (g !== " ") ctx.fillText(g, c * cw + cw / 2, r * ch + ch / 2);
         }
-      const n = cols * rows.length;
-      cellsRef.current = n;
-      // A cell count belongs to one width, so the order is kept between repaints at that width.
-      if (orderRef.current?.n !== n)
-        orderRef.current = { n, order: revealOrder(rows.join(""), seed) };
+      const text = rows.join(""),
+        n = text.length;
+      cellsRef.current = { n, blank: n - text.replaceAll(" ", "").length };
+      // The order is kept while the cell count is the same (a resize repaints many times).
+      if (orderRef.current?.n !== n) orderRef.current = { n, order: revealOrder(text, seed) };
       const gone = Math.round(fracRef.current * n),
         order = orderRef.current.order;
+      // Cleared in device pixels, edge to edge: an overlap would shave the ink next to a blank.
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      const x = (c) => Math.round((c * el.width) / cols),
+        y = (r) => Math.round((r * el.height) / rows.length);
       for (let k = 0; k < gone; k++) {
-        const i = order[k];
-        ctx.clearRect(
-          Math.floor((i % cols) * cw),
-          Math.floor(Math.floor(i / cols) * ch),
-          Math.ceil(cw) + 1,
-          Math.ceil(ch) + 1,
-        );
+        const c = order[k] % cols,
+          r = Math.floor(order[k] / cols);
+        ctx.clearRect(x(c), y(r), x(c + 1) - x(c), y(r + 1) - y(r));
       }
     };
     paintRef.current = paint;
@@ -112,24 +112,25 @@ function Still({ item, sizes }) {
     };
   }, [gridCols, gridRowsN, cells, item.key]);
 
-  // Uncover it once it is on screen. The picture is decoded first, so a slow connection keeps
-  // the drawing up instead of uncovering an empty box.
+  // Uncover it once enough of it is on screen and its picture has decoded, both at once: a
+  // slow or failed download keeps the drawing up, and nothing plays where nobody can see it.
   useEffect(() => {
     const el = boxRef.current;
     if (!el || startedRef.current) return;
-    let gone = false;
+    const img = el.querySelector("img");
+    let seen = false,
+      cancelled = false;
     const start = () => {
-      if (gone || startedRef.current) return;
+      if (cancelled || !seen || startedRef.current) return;
       startedRef.current = true;
       setPhase("revealing");
       const steps = reduced ? 3 : 6,
-        cfg = { ms: REVEAL_MS, steps },
         every = REVEAL_MS / steps;
       let k = 0;
       timerRef.current = setInterval(() => {
         k++;
-        const n = cellsRef.current || 1;
-        fracRef.current = revealCount(k * every, cfg, n) / n;
+        const { n, blank } = cellsRef.current;
+        fracRef.current = revealCount(k * every, { ms: REVEAL_MS, steps, blank }, n) / n;
         paintRef.current?.();
         if (k >= steps) {
           clearInterval(timerRef.current);
@@ -137,18 +138,24 @@ function Still({ item, sizes }) {
         }
       }, every);
     };
+    // A failed decode leaves the drawing; the picture's load event asks again.
+    const tryStart = () => {
+      if (seen) img.decode().then(start, () => {});
+    };
     const io = new IntersectionObserver(
-      ([e]) => {
-        if (!e.isIntersecting) return;
-        io.disconnect();
-        el.querySelector("img").decode().then(start, start);
+      (entries) => {
+        // The ratio, not isIntersecting: a first report can say "intersecting" for a sliver.
+        seen = entries.at(-1).intersectionRatio >= SEEN_SHARE - 0.01;
+        tryStart();
       },
       { threshold: SEEN_SHARE },
     );
     io.observe(el);
+    img.addEventListener("load", tryStart);
     return () => {
-      gone = true;
+      cancelled = true;
       io.disconnect();
+      img.removeEventListener("load", tryStart);
     };
   }, [reduced]);
 
