@@ -20,7 +20,8 @@ const PLACEHOLDER_W = 36,
   PLACEHOLDER_H = 9,
   PLACEHOLDER_SEED = 5; // the junk is the same every time it plays
 // What a still's picture will be drawn at (the browser picks 800 or 1600 wide from it): the
-// lead is the full column, a row's two stills are about half of it.
+// lead is the full column, a row's two stills are about half of it. A side by side pair uses the
+// lead's: its wide picture takes most of the column, and half would fetch too small a file.
 const LEAD_SIZES = "(min-width: 980px) 940px, 100vw",
   ROW_SIZES = "(min-width: 980px) 460px, (min-width: 760px) 45vw, 100vw";
 
@@ -237,7 +238,7 @@ export default function ProjectMedia({ project }) {
     return (
       <section className={styles.media} aria-label="media">
         <div className={styles.row} style={{ "--cols": cols }}>
-          {items.map((item) => fig(item, ROW_SIZES))}
+          {items.map((item) => fig(item, LEAD_SIZES))}
         </div>
       </section>
     );
