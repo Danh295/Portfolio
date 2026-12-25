@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import zlib from "node:zlib";
 import { site } from "@/config/site";
+import { resume } from "@/data/resume";
 
 // The resume is served from this repo to anyone: it must carry no phone number or email
 // address (decided 2026-10-22). The text is found in compressed streams and in plain objects.
@@ -83,4 +84,29 @@ test("the check passes a string of area-code-like digits and flags other phone f
 test("the resume page and the PDF file are two addresses", () => {
   assert.equal(site.resume, site.basePath + "/resume/");
   assert.equal(site.resumePdf, site.basePath + "/Danny_s_Resume.pdf");
+});
+
+// src/data/resume.js is a hand copy of the PDF (the shell's resume.md): its strings, read in order,
+// must say what the PDF says. Capitals, punctuation and spacing are the site's own business.
+const letters = (s) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
+const strings = (v) =>
+  typeof v === "string"
+    ? [v]
+    : Object.entries(v).flatMap(([k, x]) => (k === "href" ? [] : strings(x)));
+
+test("resume.md's text is the PDF's", async () => {
+  const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
+  const doc = await pdfjs.getDocument({ data: new Uint8Array(fs.readFileSync(pdfPath)) }).promise;
+  let pdf = "";
+  for (let n = 1; n <= doc.numPages; n++) {
+    const { items } = await (await doc.getPage(n)).getTextContent();
+    pdf += items.map((i) => i.str).join("");
+  }
+  await doc.loadingTask.destroy();
+  const [ours, theirs] = [letters(strings(resume).join("")), letters(pdf)];
+  // Where they part, not two pages of letters.
+  let i = 0;
+  while (i < ours.length && ours[i] === theirs[i]) i++;
+  const near = (s) => s.slice(Math.max(0, i - 40), i + 60);
+  assert.ok(ours === theirs, `resume.js says …${near(ours)}…\nthe PDF says …${near(theirs)}…`);
 });
