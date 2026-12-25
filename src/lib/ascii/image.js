@@ -73,15 +73,21 @@ export function seedFrom(text) {
 
 const lcg = (seed) => () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
 
-/** The order cells uncover the picture in: a seeded shuffle of 0..n-1 (the same every time). */
-export function revealOrder(n, seed) {
-  const rand = lcg(seed | 0),
+/**
+ * The order the cells of a cover (`text`: its rows joined) uncover the picture in: blank cells
+ * first and the densest ink last, so the drawing is left on the picture before it goes. Cells
+ * of one density go in a seeded random order (the same every time).
+ */
+export function revealOrder(text, seed) {
+  const n = text.length,
+    rand = lcg(seed | 0),
     order = Uint32Array.from({ length: n }, (_, i) => i);
   for (let i = n - 1; i > 0; i--) {
     const j = Math.floor(rand() * (i + 1));
     [order[i], order[j]] = [order[j], order[i]];
   }
-  return order;
+  // A stable sort: the shuffle stays among cells of one density.
+  return order.sort((a, b) => RAMP.indexOf(text[a]) - RAMP.indexOf(text[b]));
 }
 
 /**

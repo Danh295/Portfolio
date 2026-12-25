@@ -11,6 +11,8 @@ import styles from "./ProjectMedia.module.css";
 // The smallest font (px) a cover cell is drawn at: a narrow screen gets fewer, still readable
 // columns instead of a texture of specks.
 const MIN_FONT = 7;
+// The share of a still that has to be on screen before it uncovers.
+const SEEN_SHARE = 0.2;
 // A reveal takes REVEAL_MS in 6 steps (3 under reduced motion): stepped, nothing glides.
 const REVEAL_MS = 600;
 // The private placeholder scrambles for about 500ms in 5 steps, then locks.
@@ -26,21 +28,21 @@ const LEAD_SIZES = "(min-width: 980px) 940px, 100vw",
   ROW_SIZES = "(min-width: 980px) 460px, (min-width: 760px) 45vw, 100vw";
 
 /**
- * A still, covered by its own ASCII until a visitor hovers it, focuses it or taps it: then the
- * cover's cells go away in random order and the picture shows, and it stays shown. The cover is
- * a canvas over the <picture> (one node however many cells); without script (or with
+ * A still, covered by its own ASCII until it is scrolled into view: then the cover's cells go
+ * away, blank ones first and the densest ink last, and the picture shows and stays. The cover
+ * is a canvas over the <picture> (one node however many cells); without script (or with
  * `scripting: none`) there is no cover and the picture just shows.
  */
 function Still({ item, sizes }) {
   const reduced = useReducedMotion();
+  const boxRef = useRef(null);
   const coverRef = useRef(null);
   const fracRef = useRef(0); // how much of the cover is uncovered (0..1)
   const paintRef = useRef(null);
   const cellsRef = useRef(0);
   const orderRef = useRef(null);
   const timerRef = useRef(0);
-  const startedRef = useRef(false); // one reveal per still, however many events ask for it
-  const lookRef = useRef(false); // a keyboard-mode recheck of the hover is already queued
+  const startedRef = useRef(false); // one reveal per still
   const [phase, setPhase] = useState("idle"); // idle → revealing → done
   // The grid's parts, not the object: a render that rebuilds the object must not redraw the
   // cover (and the effect's cleanup must never stop a reveal in progress).
@@ -82,8 +84,9 @@ function Still({ item, sizes }) {
         }
       const n = cols * rows.length;
       cellsRef.current = n;
-      // The shuffle depends only on the cell count: kept between repaints (a resize makes many).
-      if (orderRef.current?.n !== n) orderRef.current = { n, order: revealOrder(n, seed) };
+      // A cell count belongs to one width, so the order is kept between repaints at that width.
+      if (orderRef.current?.n !== n)
+        orderRef.current = { n, order: revealOrder(rows.join(""), seed) };
       const gone = Math.round(fracRef.current * n),
         order = orderRef.current.order;
       for (let k = 0; k < gone; k++) {
@@ -109,53 +112,48 @@ function Still({ item, sizes }) {
     };
   }, [gridCols, gridRowsN, cells, item.key]);
 
-  const start = () => {
-    if (startedRef.current) return;
-    startedRef.current = true;
-    setPhase("revealing");
-    const steps = reduced ? 3 : 6,
-      cfg = { ms: REVEAL_MS, steps },
-      every = REVEAL_MS / steps;
-    let k = 0;
-    timerRef.current = setInterval(() => {
-      k++;
-      const n = cellsRef.current || 1;
-      fracRef.current = revealCount(k * every, cfg, n) / n;
-      paintRef.current?.();
-      if (k >= steps) {
-        clearInterval(timerRef.current);
-        setPhase("done");
-      }
-    }, every);
-  };
+  // Uncover it once it is on screen. The picture is decoded first, so a slow connection keeps
+  // the drawing up instead of uncovering an empty box.
+  useEffect(() => {
+    const el = boxRef.current;
+    if (!el || startedRef.current) return;
+    let gone = false;
+    const start = () => {
+      if (gone || startedRef.current) return;
+      startedRef.current = true;
+      setPhase("revealing");
+      const steps = reduced ? 3 : 6,
+        cfg = { ms: REVEAL_MS, steps },
+        every = REVEAL_MS / steps;
+      let k = 0;
+      timerRef.current = setInterval(() => {
+        k++;
+        const n = cellsRef.current || 1;
+        fracRef.current = revealCount(k * every, cfg, n) / n;
+        paintRef.current?.();
+        if (k >= steps) {
+          clearInterval(timerRef.current);
+          setPhase("done");
+        }
+      }, every);
+    };
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (!e.isIntersecting) return;
+        io.disconnect();
+        el.querySelector("img").decode().then(start, start);
+      },
+      { threshold: SEEN_SHARE },
+    );
+    io.observe(el);
+    return () => {
+      gone = true;
+      io.disconnect();
+    };
+  }, [reduced]);
 
   return (
-    <button
-      type="button"
-      className={styles.still}
-      data-phase={phase}
-      // Once uncovered it has nothing left to do: Tab skips it (a focus it already holds stays).
-      tabIndex={phase === "done" ? -1 : undefined}
-      onPointerMove={(e) => {
-        // A mouse or pen over it (a touch uncovers on its tap, not on the start of a scroll).
-        // Keyboard mode (html.kbd) pauses hover: a page scrolling under a resting pointer
-        // doesn't uncover anything.
-        if (e.pointerType === "touch") return;
-        const root = document.documentElement,
-          still = e.currentTarget;
-        if (!root.classList.contains("kbd")) return start();
-        // A real mouse move ends keyboard mode, but the window's listener that does it runs
-        // after this one: look again once it has, so the first move after keyboard use counts.
-        if (lookRef.current) return; // one look per frame, however many moves came
-        lookRef.current = true;
-        requestAnimationFrame(() => {
-          lookRef.current = false;
-          if (!root.classList.contains("kbd") && still.matches(":hover")) start();
-        });
-      }}
-      onFocus={start}
-      onClick={start}
-    >
+    <div ref={boxRef} className={styles.still} data-phase={phase}>
       <picture>
         {item.sources.map((s) => (
           <source key={s.type} type={s.type} srcSet={s.srcSet} sizes={sizes} />
@@ -170,7 +168,7 @@ function Still({ item, sizes }) {
         />
       </picture>
       <canvas ref={coverRef} className={styles.cover} aria-hidden="true" />
-    </button>
+    </div>
   );
 }
 

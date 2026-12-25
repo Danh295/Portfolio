@@ -79,15 +79,25 @@ test("gridRows: at least one row, and never empty rows", () => {
   assert.ok(rows.every((r) => r.length === 3));
 });
 
-test("revealOrder: a permutation of 0..n-1, the same for the same seed", () => {
-  const a = revealOrder(50, 7),
-    b = revealOrder(50, 7),
-    c = revealOrder(50, 8);
+test("revealOrder: a permutation of the cells, the same for the same seed", () => {
+  const text = "@".repeat(50);
+  const a = revealOrder(text, 7),
+    b = revealOrder(text, 7),
+    c = revealOrder(text, 8);
   assert.deepEqual([...a], [...b]);
   assert.notDeepEqual([...a], [...c]);
   assert.deepEqual(
     [...a].sort((x, y) => x - y),
     Array.from({ length: 50 }, (_, i) => i),
+  );
+});
+
+test("revealOrder: blank cells go first and the densest ink last", () => {
+  const text = "@ .#: @. #:".repeat(5);
+  const density = [...revealOrder(text, 3)].map((i) => RAMP.indexOf(text[i]));
+  assert.deepEqual(
+    density,
+    density.slice().sort((x, y) => x - y),
   );
 });
 
@@ -138,7 +148,7 @@ test("seedFrom: the same text gives the same seed, keys of one length give diffe
   assert.notEqual(seedFrom("ab/cd"), seedFrom("ba/dc"), "same length, different seed");
   assert.equal(new Set(keys.map(seedFrom)).size, keys.length);
   assert.notDeepEqual(
-    [...revealOrder(40, seedFrom("ab/cd"))],
-    [...revealOrder(40, seedFrom("ba/dc"))],
+    [...revealOrder("@".repeat(40), seedFrom("ab/cd"))],
+    [...revealOrder("@".repeat(40), seedFrom("ba/dc"))],
   );
 });

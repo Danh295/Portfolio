@@ -21,7 +21,7 @@ The stills under a project's bullets (at most three), each behind its **cover**.
 _Avoid_: gallery, screenshots, images (when the whole feature is meant)
 
 **Cover**:
-The ASCII drawn over a still until a visitor hovers, focuses or taps it; it then uncovers the picture in random cells and in steps, and stays uncovered.
+The ASCII drawn over a still until it is scrolled into view; it then uncovers the picture in steps, blank cells first and the densest ink last, and stays uncovered.
 _Avoid_: mask, overlay, decrypt (that is how it looks, not its name)
 
 **Popup**:

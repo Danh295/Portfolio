@@ -5253,165 +5253,145 @@ await run(
 /* ---------- project media ---------- */
 
 // A project's pictures sit under its bullets behind an ASCII cover (a canvas over the <picture>)
-// that hover, keyboard focus or a tap uncovers, in random cells and in steps; the picture then
-// stays. The cover's cleared share is read off the canvas: alpha 0 is an uncovered cell.
-const MEDIA_BTN = `document.querySelector('section[aria-label="media"] button')`;
+// that uncovers once the still is scrolled into view, blank cells first and the densest ink
+// last, in steps; the picture then stays. Read off the canvas: alpha 0 is an uncovered cell.
+const MEDIA_STILL = `document.querySelector('section[aria-label="media"] [data-phase]')`;
 const COVER = `(() => {
-  const b = ${MEDIA_BTN}, c = b.querySelector("canvas"), img = b.querySelector("img");
+  const s = ${MEDIA_STILL}, c = s.querySelector("canvas"), img = s.querySelector("img");
   const d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data;
+  // The theme's --bg, as the cover was filled with it.
+  const bg = getComputedStyle(c).getPropertyValue("--bg").trim().slice(1);
+  const [r0, g0, b0] = [0, 2, 4].map((i) => parseInt(bg.slice(i, i + 2), 16));
   let clear = 0, ink = 0, minAlpha = 255;
-  const r0 = d[0], g0 = d[1], b0 = d[2];
   for (let i = 0; i < d.length; i += 4) {
     if (d[i + 3] < minAlpha) minAlpha = d[i + 3];
     if (d[i + 3] === 0) clear++;
     else if (Math.abs(d[i] - r0) + Math.abs(d[i + 1] - g0) + Math.abs(d[i + 2] - b0) > 120) ink++;
   }
   return {
-    phase: b.dataset.phase,
+    phase: s.dataset.phase,
     frac: +(clear / (d.length / 4)).toFixed(2),
     minAlpha,
     ink,
     imgOpacity: getComputedStyle(img).opacity,
     coverShown: getComputedStyle(c).display !== "none",
     alt: img.alt,
+    below: s.getBoundingClientRect().top >= innerHeight,
   };
 })()`;
-// The distinct cleared shares seen over `ms` (a glide shows many, a stepped reveal a few).
+const INTO_VIEW = `${MEDIA_STILL}.scrollIntoView({ block: "center" })`;
+// Scroll to the still and read the cover every 25ms for `ms`: each distinct partial state.
 const SEEN = (ms) => `(async () => {
-  const seen = new Set(), t0 = performance.now();
-  const read = () => {
-    const c = ${MEDIA_BTN}.querySelector("canvas");
-    const d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data;
-    let clear = 0;
-    for (let i = 3; i < d.length; i += 4) if (d[i] === 0) clear++;
-    return (clear / (d.length / 4)).toFixed(1);
-  };
-  while (performance.now() - t0 < ${ms}) { seen.add(read()); await new Promise((r) => setTimeout(r, 25)); }
-  return [...seen];
+  const seen = new Map(), t0 = performance.now();
+  ${INTO_VIEW};
+  while (performance.now() - t0 < ${ms}) {
+    const st = ${COVER};
+    if (st.coverShown && st.frac > 0 && st.frac < 1) seen.set(st.frac, st.ink);
+    await new Promise((r) => setTimeout(r, 25));
+  }
+  return JSON.stringify([...seen]);
 })()`;
+// Load a project with its first still below the window, so nothing has uncovered yet.
 const mediaPage = async (tab, slug = "crapos") => {
   await tab.go(`projects/${slug}/`, 3500);
-  await tab.evaluate(`${MEDIA_BTN}.scrollIntoView({ block: "center" })`);
-  await sleep(700);
+  const st = await tab.evaluate(COVER);
+  check("premise: the still is below the window and covered", st.below && st.phase === "idle", st);
+  return st;
 };
+// Short, so a project's first still starts below the window.
+const SHORT = { ...DESKTOP, height: 300 };
 
 await run(
-  "project media: the ASCII cover hides the picture until it is focused, then it stays (1291×808)",
-  DESKTOP,
+  "project media: the ASCII cover stays until the still is scrolled into view, then goes (1291×300)",
+  SHORT,
   async (tab) => {
-    await mediaPage(tab);
-    const before = await tab.evaluate(COVER);
+    const before = await mediaPage(tab);
     check(
-      // The picture's own opacity isn't the test (a CSS fallback shows it after 4s in case the
-      // page never wakes up): it is hidden because the cover over it is opaque everywhere.
-      "premise: the cover is drawn, opaque everywhere (ink, no uncovered cell), over the picture",
-      before.phase === "idle" &&
-        before.ink > 200 &&
-        before.frac === 0 &&
-        before.minAlpha === 255 &&
-        before.coverShown,
+      "the cover is drawn, opaque everywhere (ink, no uncovered cell), over the picture",
+      before.ink > 200 && before.frac === 0 && before.minAlpha === 255 && before.coverShown,
       before,
     );
     check("the picture has alt text", before.alt.length > 10, before);
-    await tab.evaluate(`${MEDIA_BTN}.focus()`);
+    await tab.evaluate(INTO_VIEW);
     await sleep(1400);
     const after = await tab.evaluate(COVER);
     check(
-      "keyboard focus uncovers the picture: it shows and the cover is gone",
+      "scrolling to it uncovers it, with no pointer or focus",
       after.phase === "done" && after.imgOpacity === "1" && !after.coverShown,
       after,
     );
-    await tab.evaluate(`document.activeElement.blur()`);
+    await tab.evaluate(`scrollTo(0, 0)`);
+    await sleep(300);
+    await tab.evaluate(INTO_VIEW);
     await sleep(300);
     const later = await tab.evaluate(COVER);
     check(
-      "and it stays uncovered once focus leaves",
+      "and it stays uncovered after scrolling away and back",
       later.phase === "done" && !later.coverShown,
       later,
     );
     check(
-      "an uncovered picture has nothing left to do: Tab skips it",
-      (await tab.evaluate(`${MEDIA_BTN}.tabIndex`)) === -1,
+      "there is nothing to press: the still is not a Tab stop",
+      (await tab.evaluate(`${MEDIA_STILL}.tabIndex`)) === -1,
     );
   },
 );
 
 await run(
-  "project media: events piling up start one reveal, and a touch's move uncovers nothing (1291×808)",
-  DESKTOP,
+  "project media: the reveal goes in steps, blank cells first and the ink last (1291×300)",
+  SHORT,
   async (tab) => {
-    await mediaPage(tab);
-    const r = await tab.evaluate(`(() => {
-      const b = ${MEDIA_BTN};
-      let started = 0;
-      const real = window.setInterval.bind(window);
-      window.setInterval = (...a) => { started++; return real(...a); };
-      const move = (type) => b.dispatchEvent(new PointerEvent("pointermove", { pointerType: type, bubbles: true }));
-      move("touch");
-      const afterTouch = b.dataset.phase;
-      move("mouse"); b.focus(); b.click(); move("mouse");
-      return { afterTouch, started };
-    })()`);
-    await sleep(1400);
-    const end = await tab.evaluate(COVER);
-    check(
-      "a touch's move does not uncover it (a tap does, through its click)",
-      r.afterTouch === "idle",
-      r,
-    );
-    check("a mouse move, focus and click in one go start one reveal", r.started === 1, r);
-    check("and it ends uncovered", end.phase === "done" && end.imgOpacity === "1", end);
-  },
-);
-
-await run(
-  "project media: a mouse over the picture uncovers it (1291×808)",
-  DESKTOP,
-  async (tab) => {
-    await mediaPage(tab);
-    const before = await tab.evaluate(COVER);
-    const at = await tab.evaluate(
-      `(() => { const r = ${MEDIA_BTN}.getBoundingClientRect(); return { x: Math.round(r.x + r.width / 2), y: Math.round(r.y + r.height / 2) }; })()`,
-    );
-    await tab.send("Input.dispatchMouseEvent", { type: "mouseMoved", x: 1, y: 1 });
-    await tab.send("Input.dispatchMouseEvent", { type: "mouseMoved", ...at });
-    await sleep(1400);
-    const after = await tab.evaluate(COVER);
-    check(
-      "hovering uncovers it",
-      before.phase === "idle" && after.phase === "done" && after.imgOpacity === "1",
-      { before, after },
-    );
-  },
-);
-
-await run(
-  "project media: the reveal goes in steps, not a glide (1291×808)",
-  DESKTOP,
-  async (tab) => {
-    await mediaPage(tab);
-    await tab.evaluate(`${MEDIA_BTN}.focus()`);
-    const seen = JSON.parse(await tab.evaluate(`${SEEN(1500)}.then(JSON.stringify)`));
-    const mid = seen.filter((s) => s !== "0.0" && s !== "1.0");
+    const before = await mediaPage(tab);
+    const seen = JSON.parse(await tab.evaluate(SEEN(1500)));
     check(
       "it passes through a few partial states (6 steps, at most 5 between)",
-      mid.length >= 1 && mid.length <= 6,
+      seen.length >= 2 && seen.length <= 5,
       { seen },
+    );
+    const half = seen.find(([frac]) => frac >= 0.3 && frac <= 0.7);
+    check(
+      "halfway through, most of the drawing is still there",
+      half && half[1] >= before.ink * 0.8,
+      { ink: before.ink, seen },
     );
   },
 );
 
 await run(
-  "project media: under reduced motion the reveal is three coarse steps (1291×808, reduced motion)",
-  REDUCED,
+  "project media: under reduced motion the reveal is three coarse steps (1291×300, reduced motion)",
+  { ...REDUCED, height: 300 },
   async (tab) => {
     await mediaPage(tab);
-    await tab.evaluate(`${MEDIA_BTN}.focus()`);
-    const seen = JSON.parse(await tab.evaluate(`${SEEN(1500)}.then(JSON.stringify)`));
-    const mid = seen.filter((s) => s !== "0.0" && s !== "1.0");
+    const seen = JSON.parse(await tab.evaluate(SEEN(1500)));
     const end = await tab.evaluate(COVER);
-    check("at most two partial states between covered and uncovered", mid.length <= 3, { seen });
+    check(
+      "at most two partial states between covered and uncovered",
+      seen.length >= 1 && seen.length <= 2,
+      { seen },
+    );
     check("and it still ends uncovered", end.phase === "done" && end.imgOpacity === "1", end);
+  },
+);
+
+await run(
+  "project media: the drawing stays up while the picture is still loading (1291×300)",
+  SHORT,
+  async (tab) => {
+    // Paused requests wait until the domain is disabled again.
+    await tab.send("Fetch.enable", { patterns: [{ urlPattern: "*/media/*" }] });
+    await mediaPage(tab);
+    await tab.evaluate(INTO_VIEW);
+    await sleep(1400);
+    const held = await tab.evaluate(COVER);
+    check(
+      "on screen with no picture yet: still covered",
+      held.phase === "idle" && held.frac === 0,
+      held,
+    );
+    await tab.send("Fetch.disable");
+    await sleep(2000);
+    const after = await tab.evaluate(COVER);
+    check("and it uncovers once the picture arrives", after.phase === "done", after);
   },
 );
 
@@ -5419,9 +5399,9 @@ await run(
   "project media: a project with two pictures shows a lead and a row, on a phone each full width (390×844, touch)",
   { ...PHONE, mobile: true },
   async (tab) => {
-    await mediaPage(tab, "anifriend");
+    await tab.go("projects/anifriend/", 3500);
     const st = await tab.evaluate(`(() => {
-      const bs = [...document.querySelectorAll('section[aria-label="media"] button')];
+      const bs = [...document.querySelectorAll('section[aria-label="media"] [data-phase]')];
       const w = document.querySelector('[data-page]')?.getBoundingClientRect().width ?? innerWidth;
       return { n: bs.length, widths: bs.map((b) => Math.round(b.getBoundingClientRect().width)),
         over: document.documentElement.scrollWidth - innerWidth };
@@ -5433,11 +5413,11 @@ await run(
       st,
     );
     check("and the page doesn't scroll sideways", st.over <= 0, st);
-    await tab.tap(`${MEDIA_BTN}`);
+    await tab.evaluate(INTO_VIEW);
     await sleep(1400);
     const after = await tab.evaluate(COVER);
     check(
-      "a tap uncovers the first one",
+      "scrolling to the first one uncovers it",
       after.phase === "done" && after.imgOpacity === "1",
       after,
     );
@@ -5445,7 +5425,7 @@ await run(
 );
 
 const PAIR = `(() => {
-  const r = [...document.querySelectorAll('section[aria-label="media"] button')].map((b) =>
+  const r = [...document.querySelectorAll('section[aria-label="media"] [data-phase]')].map((b) =>
     b.getBoundingClientRect());
   return { n: r.length, top: r.map((x) => Math.round(x.top)), w: r.map((x) => Math.round(x.width)),
     h: r.map((x) => Math.round(x.height)), over: document.documentElement.scrollWidth - innerWidth };
@@ -5454,7 +5434,7 @@ await run(
   "project media: side by side pictures share a row and a height (1291×808)",
   DESKTOP,
   async (tab) => {
-    await mediaPage(tab, "herdr-bridge");
+    await tab.go("projects/herdr-bridge/", 3500);
     const st = await tab.evaluate(PAIR);
     check("two pictures on one row", st.n === 2 && st.top[0] === st.top[1], st);
     check("as tall as each other", Math.abs(st.h[0] - st.h[1]) <= 2, st);
@@ -5465,7 +5445,7 @@ await run(
   "project media: side by side pictures stack on a phone (390×844, touch)",
   { ...PHONE, mobile: true },
   async (tab) => {
-    await mediaPage(tab, "herdr-bridge");
+    await tab.go("projects/herdr-bridge/", 3500);
     const st = await tab.evaluate(PAIR);
     check(
       "one column, each as wide as the other",
@@ -5552,39 +5532,6 @@ await run(
   },
 );
 
-// Keyboard mode (html.kbd) pauses hover, and the window's listener that clears it runs after the
-// still's own: the first real mouse move after keyboard use still has to uncover the picture.
-await run(
-  "project media: the first mouse move after keyboard use uncovers a still (1291×808)",
-  DESKTOP,
-  async (tab) => {
-    await mediaPage(tab);
-    const at = await tab.evaluate(
-      `(() => { const r = ${MEDIA_BTN}.getBoundingClientRect(); return { x: Math.round(r.x + r.width / 2), y: Math.round(r.y + r.height / 2) }; })()`,
-    );
-    await tab.send("Input.dispatchMouseEvent", { type: "mouseMoved", x: 1, y: 1 });
-    await tab.evaluate(`document.documentElement.classList.add("kbd")`);
-    const before = await tab.evaluate(
-      `({ kbd: document.documentElement.classList.contains("kbd"), phase: ${MEDIA_BTN}.dataset.phase })`,
-    );
-    await tab.send("Input.dispatchMouseEvent", { type: "mouseMoved", ...at });
-    await sleep(1400);
-    const after = await tab.evaluate(
-      `({ kbd: document.documentElement.classList.contains("kbd"), phase: ${MEDIA_BTN}.dataset.phase })`,
-    );
-    check(
-      "premise: keyboard mode was on and the still covered",
-      before.kbd && before.phase === "idle",
-      before,
-    );
-    check(
-      "one real mouse move ends keyboard mode and uncovers it",
-      !after.kbd && after.phase === "done",
-      after,
-    );
-  },
-);
-
 // Turning reduced motion on while the placeholder scrambles settles it on the message (the
 // scramble's timer is cancelled with the preference, so its junk frame must not stay).
 await run(
@@ -5634,7 +5581,7 @@ await run(
   async (tab) => {
     await tab.send("Emulation.setScriptExecutionDisabled", { value: true });
     await tab.go("projects/crapos/", 2500);
-    const st = await tab.evaluate(`(() => { const b = ${MEDIA_BTN}; return b ? {
+    const st = await tab.evaluate(`(() => { const b = ${MEDIA_STILL}; return b ? {
       img: getComputedStyle(b.querySelector("img")).opacity,
       cover: getComputedStyle(b.querySelector("canvas")).display, scripting: matchMedia("(scripting: none)").matches } : null; })()`);
     await tab.send("Emulation.setScriptExecutionDisabled", { value: false });
