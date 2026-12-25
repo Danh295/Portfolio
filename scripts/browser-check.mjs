@@ -49,6 +49,7 @@ const KEY = {
   "?": ["Slash", 191],
   2: ["Digit2", 50],
   3: ["Digit3", 51],
+  7: ["Digit7", 55],
   j: ["KeyJ", 74],
   k: ["KeyK", 75],
   t: ["KeyT", 84],
@@ -1772,8 +1773,8 @@ await run(
     await sleep(700);
     let s = await state();
     check(
-      "it lists its six commands in a 44px row",
-      s.labels?.join("|") === "ls|cd projects|cd experience|cd skills|whoami|help" &&
+      "it lists its seven commands in a 44px row",
+      s.labels?.join("|") === "ls|cd projects|cd experience|cd skills|whoami|cat resume.md|help" &&
         s.shown &&
         s.height === 44,
       s,
@@ -1876,6 +1877,47 @@ await run(
     );
   },
 );
+// The resume as text: its button in each shell prints it, ending on the way to the PDF.
+const RESUME_SHOWN = (root) => `(() => {
+  const log = document.querySelector('${root} [role="log"]');
+  const hint = [...log.querySelectorAll("button")].find((b) => b.textContent === "try: xdg-open resume.pdf");
+  return {
+    said: /technical skills[^]*City of Waterloo[^]*puppetmaster/.test(log.innerText),
+    hint: !!hint,
+    link: !!log.querySelector('a[href="https://github.com/Danh295"]'),
+    over: log.scrollWidth - log.clientWidth,
+    y: Math.round(scrollY),
+  };
+})()`;
+await run(
+  "cat resume.md from the embedded row (390×844, touch)",
+  { ...PHONE, mobile: true },
+  async (tab) => {
+    await tab.go("#home");
+    await tab.tap(navButton("menu"));
+    await sleep(300);
+    await tab.tap(menuRow("terminal"));
+    await sleep(700);
+    const y = await tab.evaluate("Math.round(scrollY)");
+    await tab.evaluate(`${ROW(EMBED)}.scrollLeft = 1e4`);
+    await sleep(100);
+    await tab.tap(ROW_BTN(EMBED, "cat resume.md"));
+    await sleep(1800);
+    const s = await tab.evaluate(RESUME_SHOWN(EMBED));
+    check("it prints the resume with its links and the pdf hint", s.said && s.hint && s.link, s);
+    check("nothing runs off the side", s.over <= 0, s);
+    check("the page behind stays where it was", s.y === y, { ...s, was: y });
+  },
+);
+await run("cat resume.md is terminal mode's 7 (1291×808)", DESKTOP, async (tab) => {
+  await openTerm(tab);
+  await tab.evaluate(`document.querySelector('${TERM} input').focus()`);
+  await tab.key("7");
+  await sleep(1800);
+  const s = await tab.evaluate(RESUME_SHOWN(TERM));
+  check("it prints the resume with its links and the pdf hint", s.said && s.hint && s.link, s);
+});
+
 // A touch screen keeps :hover on the last thing tapped: a tapped button must not stay filled.
 await run(
   "a tapped button doesn't stay filled (390×844, touch)",

@@ -94,13 +94,19 @@ const strings = (v) =>
     ? [v]
     : Object.entries(v).flatMap(([k, x]) => (k === "href" || k === "kind" ? [] : strings(x)));
 
-test("resume.md's text is the PDF's", async () => {
+// Dots and percent signs change a figure, so the figures are compared as written too.
+const figures = (s) => s.match(/\d+(?:[.,]\d+)*%?/g);
+
+test("resume.md's text, figures and links are the PDF's", async () => {
   const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
   const doc = await pdfjs.getDocument({ data: new Uint8Array(fs.readFileSync(pdfPath)) }).promise;
   let pdf = "";
+  const urls = [];
   for (let n = 1; n <= doc.numPages; n++) {
-    const { items } = await (await doc.getPage(n)).getTextContent();
-    pdf += items.map((i) => i.str).join("");
+    const page = await doc.getPage(n);
+    const { items } = await page.getTextContent();
+    pdf += items.map((i) => i.str + (i.hasEOL ? " " : "")).join("");
+    urls.push(...(await page.getAnnotations()).flatMap((a) => a.url ?? []));
   }
   await doc.loadingTask.destroy();
   const [ours, theirs] = [letters(strings(resume).join("")), letters(pdf)];
@@ -109,4 +115,7 @@ test("resume.md's text is the PDF's", async () => {
   while (i < ours.length && ours[i] === theirs[i]) i++;
   const near = (s) => s.slice(Math.max(0, i - 40), i + 60);
   assert.ok(ours === theirs, `resume.js says …${near(ours)}…\nthe PDF says …${near(theirs)}…`);
+  assert.deepEqual(figures(strings(resume).join(" ")), figures(pdf));
+  const linked = [...resume.links, ...resume.projects.entries].map((e) => e.href);
+  assert.deepEqual(linked, urls);
 });

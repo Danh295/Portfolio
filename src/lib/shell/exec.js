@@ -79,6 +79,7 @@ export function createShell(data) {
       o.push(
         { t: "txt", text: e.name + " " + e.note },
         { t: "dim", text: e.date + " · " + e.stack },
+        { t: "link", k: "repo", href: e.href, text: noProto(e.href) },
       );
       bullets(e);
     });

@@ -176,7 +176,7 @@ export function createFs(data) {
           "1 0 obj << /Type /Catalog /Pages 2 0 R >>",
           "stream ^@^@^@^@…",
           "",
-          '"this is a binary — :q, then: xdg-open resume.pdf"',
+          '"this is a binary — :q, then: xdg-open resume.pdf, or cat resume.md"',
         ];
       case "bin":
         return [
@@ -202,6 +202,7 @@ export function createFs(data) {
           ...section(built, (e) => [
             "### " + e.name + " " + e.note,
             e.date + " · " + e.stack,
+            e.href,
             ...bullets(e),
           ]),
         ];

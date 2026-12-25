@@ -157,6 +157,7 @@ test("command rows: each shell's own list, with cd .. first inside a folder", ()
     "cd experience",
     "cd skills",
     "whoami",
+    "cat resume.md",
     "help",
   ]);
   assert.equal(labels("term", []).length, 10);
@@ -172,6 +173,7 @@ test("command rows: terminal mode's ten keep the digits 0-9, cd .. has none", ()
     [undefined, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
   );
   assert.equal(row.find((c) => c.digit === 3).label, "tree projects");
+  assert.equal(row.find((c) => c.digit === 7).label, "cat resume.md");
   assert.ok(commandRow("embed", []).every((c) => c.digit === undefined));
 });
 
@@ -229,7 +231,12 @@ test("cat resume.md prints the resume, however it's named, and leaves the page a
     assert.deepEqual(errs(r), [], line);
     const said = r.out.map((l) => [l.text, l.k, l.v].filter(Boolean).join(" ")).join("\n");
     assert.match(said, /danny hu[^]*education[^]*technical skills[^]*IESO[^]*opera ai/, line);
-    assert.ok(r.out.some((l) => l.t === "link" && /github\.com\/Danh295$/.test(l.href)));
+    const links = r.out.filter((l) => l.t === "link").map((l) => l.href);
+    for (const repo of [/github\.com\/Danh295$/, /HackCanada26$/, /PuppetMaster$/])
+      assert.ok(
+        links.some((href) => repo.test(href)),
+        `${line}: ${repo}`,
+      );
     assert.deepEqual(r.fx, {}, "no section to scroll to");
     const hint = r.out.at(-1);
     assert.deepEqual([hint.t, hint.text], ["hint", "xdg-open resume.pdf"]);
@@ -249,6 +256,9 @@ test("resume.pdf sends you to the text copy, and vim shows it as markdown", () =
   assert.equal(lines[0], "# danny hu");
   assert.ok(lines.includes("## education"));
   assert.ok(lines.some((l) => l.startsWith("- developing a Python")));
+  assert.ok(lines.includes("https://github.com/Danh295/PuppetMaster"));
+  const binary = shell.runLine("vim resume.pdf", "term", { cwd: [] }).fx.vim.lines;
+  assert.match(binary.at(-1), /cat resume\.md/);
 });
 
 test("ls and help name resume.md", () => {

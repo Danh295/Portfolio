@@ -91,7 +91,7 @@ const TERM_ROW = [
   { label: "cat experience/*", cmd: "cat ~/experience/*" },
   { label: "cat skills/*", cmd: "cat ~/skills/*" },
   { label: "cat contact.vcf", cmd: "cat ~/contact.vcf" },
-  { label: "xdg-open resume.pdf", cmd: "xdg-open ~/resume.pdf" },
+  { label: "cat resume.md", cmd: "cat ~/resume.md" },
   { label: "./egg", cmd: "./egg" },
   { label: "help", cmd: "help" },
 ].map((c, digit) => ({ ...c, digit }));
@@ -103,6 +103,7 @@ const EMBED_ROW = [
   { label: "cd experience", cmd: "cd ~/experience && ls" },
   { label: "cd skills", cmd: "cd ~/skills && ls" },
   { label: "whoami", cmd: "whoami" },
+  { label: "cat resume.md", cmd: "cat ~/resume.md" },
   { label: "help", cmd: "help" },
 ];
 const UP = { label: "cd ..", cmd: "cd .. && ls" };

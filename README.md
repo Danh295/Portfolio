@@ -27,7 +27,7 @@ src/
   components/     # App.jsx (the single client root) and its parts: egg, frame, header,
                   # notfound, overlay, shell, skills, work, experience
   config/         # site.js, ui.js
-  data/           # projects, experience, home, egg content
+  data/           # projects, experience, home, egg content; resume.js copies the resume PDF
   lib/            # pure helpers: shell, vim, ascii renderers, egg physics and game
 scripts/          # sync-github.mjs (build-time GitHub data)
 test/             # node:test suites + the loader that resolves @/ imports

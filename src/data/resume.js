@@ -89,6 +89,7 @@ export const resume = {
     entries: [
       {
         name: "opera ai",
+        href: "https://github.com/smitsp11/HackCanada26",
         note: "(Hack Canada 2x winner)",
         stack: "FastAPI, Python, Next.js, Gemini API",
         date: "mar 2026",
@@ -100,6 +101,7 @@ export const resume = {
       },
       {
         name: "puppetmaster",
+        href: "https://github.com/Danh295/PuppetMaster",
         note: "(DDC x Ignition Hacks 2nd place)",
         stack: "React, Next.js, MediaPipe, HTML5 Canvas",
         date: "apr 2026",
