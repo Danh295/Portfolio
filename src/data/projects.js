@@ -137,6 +137,19 @@ export const projects = [
     ],
     tags: ["Python", "Herdr", "Unix sockets", "unittest", "macOS", "Linux"],
     links: [{ label: "GitHub", href: repoUrl("herdr-bridge") }],
+    media: [
+      {
+        file: "laptop",
+        alt: "a Claude Code agent in a laptop terminal, asked to add search by ingredient, now asking how a typed ingredient should match, with three choices: start of a word, anywhere in the text or exact name only",
+        caption: "an agent in the laptop's terminal, stopped on a question (made-up project)",
+      },
+      {
+        file: "phone",
+        alt: "the same agent open in the Herdr phone app, with the same question and choices wrapped to the phone's width and a row of keys (esc, ctrl, alt, tab, enter) below",
+        caption:
+          "the same agent in the Herdr phone app, where you can read the question and answer it",
+      },
+    ],
   },
   {
     slug: "ai-room-editor",

@@ -69,6 +69,8 @@ const SOURCES = [
     file: "dashboard",
     from: "weekly-updates-bot/cropped/dashboard.png",
   },
+  { slug: "herdr-bridge", file: "laptop", from: "herdr-bridge/laptop.png" },
+  { slug: "herdr-bridge", file: "phone", from: "herdr-bridge/phone.png" },
 ];
 
 const COLS = 150; // the stored grid's width; the page resamples it (gridRows)
