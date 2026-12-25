@@ -1,4 +1,5 @@
-/* The media after a project's bullets: one lead at full width, any others in a row. */
+/* The media after a project's bullets: one lead at full width, any others in a row, or two side
+   by side at one height (`--cols`, set by ProjectMedia.jsx). */
 .media {
   display: flex;
   flex-direction: column;
@@ -13,7 +14,7 @@
 
 .row {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: var(--cols, repeat(2, minmax(0, 1fr)));
   gap: 24px;
   align-items: start;
 }

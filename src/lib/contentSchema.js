@@ -96,6 +96,7 @@ export function projectProblems(p, { categories, grids }) {
     "tags",
     "links",
     "media",
+    "mediaSideBySide",
   ]);
   for (const f of PROJECT_TEXT)
     if (!isText(p[f])) out.push(`${f}: missing or not a non-empty string`);
@@ -109,6 +110,8 @@ export function projectProblems(p, { categories, grids }) {
   textList(out, "bullets", p.bullets);
   links(out, p.links);
   if (given(p, "media")) media(out, p.media, p.slug, grids);
+  if (given(p, "mediaSideBySide") && (p.mediaSideBySide !== true || p.media?.length !== 2))
+    out.push("mediaSideBySide: only true, with exactly two pictures");
   return out;
 }
 

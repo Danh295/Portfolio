@@ -5444,6 +5444,38 @@ await run(
   },
 );
 
+const PAIR = `(() => {
+  const r = [...document.querySelectorAll('section[aria-label="media"] button')].map((b) =>
+    b.getBoundingClientRect());
+  return { n: r.length, top: r.map((x) => Math.round(x.top)), w: r.map((x) => Math.round(x.width)),
+    h: r.map((x) => Math.round(x.height)), over: document.documentElement.scrollWidth - innerWidth };
+})()`;
+await run(
+  "project media: side by side pictures share a row and a height (1291×808)",
+  DESKTOP,
+  async (tab) => {
+    await mediaPage(tab, "herdr-bridge");
+    const st = await tab.evaluate(PAIR);
+    check("two pictures on one row", st.n === 2 && st.top[0] === st.top[1], st);
+    check("as tall as each other", Math.abs(st.h[0] - st.h[1]) <= 2, st);
+    check("and the page doesn't scroll sideways", st.over <= 0, st);
+  },
+);
+await run(
+  "project media: side by side pictures stack on a phone (390×844, touch)",
+  { ...PHONE, mobile: true },
+  async (tab) => {
+    await mediaPage(tab, "herdr-bridge");
+    const st = await tab.evaluate(PAIR);
+    check(
+      "one column, each as wide as the other",
+      st.n === 2 && st.top[1] > st.top[0] && st.w[0] === st.w[1],
+      st,
+    );
+    check("and the page doesn't scroll sideways", st.over <= 0, st);
+  },
+);
+
 await run(
   "project media: a private project shows the locked message and why, with nothing to open (1291×808)",
   DESKTOP,

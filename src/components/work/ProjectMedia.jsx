@@ -217,7 +217,10 @@ function Private() {
   );
 }
 
-/** The media after a project's bullets: one lead at full width, any others in a row. */
+/**
+ * The media after a project's bullets: one lead at full width, any others in a row; or, with
+ * `mediaSideBySide`, its two pictures in one row at the same height (one column on a phone).
+ */
 export default function ProjectMedia({ project }) {
   const items = mediaItems(project, grids, site.basePath);
   if (!items.length) return null;
@@ -228,6 +231,17 @@ export default function ProjectMedia({ project }) {
       <figcaption className={styles.cap}>{item.caption}</figcaption>
     </figure>
   );
+  if (project.mediaSideBySide) {
+    // Column widths in the ratio of the pictures' shapes make their heights equal.
+    const cols = items.map((i) => `minmax(0, ${i.w / i.h}fr)`).join(" ");
+    return (
+      <section className={styles.media} aria-label="media">
+        <div className={styles.row} style={{ "--cols": cols }}>
+          {items.map((item) => fig(item, ROW_SIZES))}
+        </div>
+      </section>
+    );
+  }
   return (
     <section className={styles.media} aria-label="media">
       {fig(lead, LEAD_SIZES)}

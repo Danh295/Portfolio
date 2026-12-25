@@ -125,6 +125,15 @@ test("media: optional; pictures need a file the build made, alt and caption", ()
   flags(projectProblems(project({ media: [pic(), pic()] }), ctx), "media");
 });
 
+test("mediaSideBySide: only true, and only with two pictures", () => {
+  const pair = (over) =>
+    projectProblems(project({ media: [pic(), pic()], mediaSideBySide: true, ...over }), ctx);
+  assert.ok(!pair().some((s) => s.startsWith("mediaSideBySide")));
+  flags(pair({ media: [pic()] }), "mediaSideBySide");
+  flags(pair({ media: undefined }), "mediaSideBySide");
+  flags(pair({ mediaSideBySide: "yes" }), "mediaSideBySide");
+});
+
 test("media: a private placeholder says why, and is the only item", () => {
   assert.deepEqual(
     projectProblems(project({ media: [{ private: "built for a client" }] }), ctx),

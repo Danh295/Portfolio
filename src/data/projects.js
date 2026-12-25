@@ -137,6 +137,7 @@ export const projects = [
     ],
     tags: ["Python", "Herdr", "Unix sockets", "unittest", "macOS", "Linux"],
     links: [{ label: "GitHub", href: repoUrl("herdr-bridge") }],
+    mediaSideBySide: true,
     media: [
       {
         file: "laptop",
