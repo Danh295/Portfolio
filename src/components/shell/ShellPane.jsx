@@ -44,12 +44,20 @@ export default function ShellPane({
     contentRef = useRef(null);
   const boxRef = bodyRef ?? ownBodyRef;
   const labels = LABELS[variant];
-  useStickToBottom(boxRef, contentRef, session.lines, outputStart(session.lines));
+  const start = outputStart(session.lines);
+  useStickToBottom(boxRef, contentRef, { input: session.input, output: session.lines, start });
 
   const focus = (e) => {
     if (e.target.closest("[data-no-focus]")) return; // the touch egg's buttons play, no keyboard
     // On touch a tap on a command or link in the output only runs it: the keyboard stays away.
     if (isTouch() && e.target.closest("button, a")) return;
+    // Nor does a tap on a text being read from its start, while the prompt is out of view below.
+    if (
+      isTouch() &&
+      start >= 0 &&
+      inputRef.current?.getBoundingClientRect().top > boxRef.current.getBoundingClientRect().bottom
+    )
+      return;
     if (inputRef.current && window.getSelection().isCollapsed)
       inputRef.current.focus({ preventScroll: true });
   };

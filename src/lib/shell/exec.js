@@ -50,10 +50,10 @@ export function createShell(data) {
   }
 
   // `cat resume.md`: the resume's text, ending on the way to the PDF. It is several screens
-  // long, so the shell shows its start (`top`, see outputStart in spec.js).
+  // long, so the shell shows its start (`readLines`, see outputStart in spec.js).
   function resumeLines() {
     const o = [
-      { t: "h", text: resume.name, top: true },
+      { t: "h", text: resume.name },
       ...resume.links.map((l) => ({ t: "link", k: l.kind, href: l.href, text: l.text })),
     ];
     const section = (s, entry) => {
@@ -85,6 +85,7 @@ export function createShell(data) {
       bullets(e);
     });
     o.push({ t: "hint", text: "xdg-open resume.pdf", cmd: "xdg-open ~/resume.pdf" });
+    o[0].readLines = o.length;
     return o;
   }
 

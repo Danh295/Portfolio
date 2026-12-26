@@ -121,10 +121,13 @@ export const promptText = (variant, cwd) =>
   (variant === "term" ? "danny@portfolio " : "") + cwd + " %";
 
 /**
- * Where to start reading the newest command's output: the index of its first line (the echoed
- * command) when the output opens with a line marked `top`, or -1 to follow the prompt as usual.
+ * Which line the shell shows the newest command's output from: the echoed command (or, after
+ * `clear &&`, the first line) when the whole output is one long text to read from its start,
+ * or -1 to follow the prompt as usual. Such a text's first line carries its line count as
+ * `readLines`; it must be a type TermLines gives a `data-line`.
  */
 export function outputStart(lines) {
-  const cmd = lines.findLastIndex((l) => l.t === "cmd");
-  return lines[cmd + 1]?.top ? Math.max(cmd, 0) : -1;
+  const cmd = lines.findLastIndex((l) => l.t === "cmd"),
+    first = cmd + 1;
+  return lines[first]?.readLines === lines.length - first ? Math.max(cmd, 0) : -1;
 }

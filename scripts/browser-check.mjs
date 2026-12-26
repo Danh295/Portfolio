@@ -1887,10 +1887,13 @@ const READING = (root) => `(() => {
     cmd: cmd?.lastElementChild.textContent,
     cmdAt: Math.round(cmd?.getBoundingClientRect().top - pane.top),
     promptAt: Math.round(input.bottom - pane.bottom),
+    focused: document.activeElement.tagName === "INPUT",
   };
 })()`;
 const FROM_THE_TOP = (s) =>
   s.cmd?.endsWith("resume.md") && Math.abs(s.cmdAt) <= 1 && s.promptAt > 200;
+const RESUME_TEXT = (root) =>
+  `[...document.querySelectorAll('${root} [role="log"] > div')].findLast((l) => /^\\s*education\\s*$/.test(l.innerText))`;
 // The resume as text: its button in each shell prints it, ending on the way to the PDF.
 const RESUME_SHOWN = (root) => `(() => {
   const log = document.querySelector('${root} [role="log"]');
@@ -1924,6 +1927,14 @@ await run(
     check("nothing runs off the side", s.over <= 0, s);
     check("the page behind stays where it was", s.y === y, { ...s, was: y });
     check("it is shown from its first line", FROM_THE_TOP(s), s);
+    await tab.tap(RESUME_TEXT(EMBED));
+    await sleep(400);
+    const tapped = await tab.evaluate(READING(EMBED));
+    check(
+      "tapping its text keeps the place and the keyboard away",
+      FROM_THE_TOP(tapped) && !tapped.focused,
+      tapped,
+    );
     await tab.evaluate(`${ROW(EMBED)}.scrollLeft = 0`);
     await sleep(100);
     await tab.tap(ROW_BTN(EMBED, "ls"));
@@ -1944,11 +1955,68 @@ await run("cat resume.md is terminal mode's 7 (1291×808)", DESKTOP, async (tab)
   const s = await tab.evaluate(RESUME_SHOWN(TERM));
   check("it prints the resume with its links and the pdf hint", s.said && s.hint && s.link, s);
   check("it is shown from its first line", FROM_THE_TOP(s), s);
+  await tab.click(RESUME_TEXT(TERM));
+  await sleep(300);
+  const clicked = await tab.evaluate(READING(TERM));
+  check(
+    "clicking its text focuses the prompt and keeps the place",
+    FROM_THE_TOP(clicked) && clicked.focused,
+    clicked,
+  );
+  // Pressed only: the release would open GitHub. A press focuses a link in Chrome.
+  const at = await tab.evaluate(`(() => {
+    const r = document.querySelector('${TERM} [role="log"] a[href="https://github.com/Danh295"]').getBoundingClientRect();
+    return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; })()`);
+  const mouse = (type, p) =>
+    tab.send("Input.dispatchMouseEvent", { type, ...p, button: "left", clickCount: 1 });
+  await mouse("mousePressed", at);
+  await sleep(300);
+  const pressed = await tab.evaluate(
+    `({ ...(${READING(TERM)}), link: document.activeElement.tagName === "A" })`,
+  );
+  await mouse("mouseReleased", { x: at.x, y: at.y + 200 });
+  check("premise: the press focused the link", pressed.link, pressed);
+  check("pressing a link doesn't move it away", FROM_THE_TOP(pressed), pressed);
+  await tab.evaluate(`document.querySelector('${TERM} input').focus()`);
+  await tab.key("ArrowUp");
+  await sleep(300);
+  const recalled = await tab.evaluate(READING(TERM));
+  check("a recalled command shows the prompt", recalled.promptAt <= 0, recalled);
+  await tab.key("Enter");
+  await sleep(300);
+  const rerun = await tab.evaluate(READING(TERM));
+  check("run again, it is back at its first line", FROM_THE_TOP(rerun), rerun);
   await tab.key("h");
   await sleep(300);
   const typed = await tab.evaluate(READING(TERM));
   check("typing goes back to the prompt", typed.promptAt <= 0, typed);
 });
+
+await run(
+  "cat resume.md still shows its start when the shell reopens (1291×808)",
+  DESKTOP,
+  async (tab) => {
+    await tab.go("#home");
+    await tab.key("`");
+    await sleep(700);
+    await tab.send("Input.insertText", { text: "cat resume.md" });
+    await tab.key("Enter");
+    await sleep(400);
+    const first = await tab.evaluate(READING(EMBED));
+    check("premise: it is shown from its first line", FROM_THE_TOP(first), first);
+    await tab.key("Escape");
+    await sleep(500);
+    check("premise: the shell closed", await tab.evaluate(`!document.querySelector('${EMBED}')`));
+    await tab.key("`");
+    await sleep(700);
+    const again = await tab.evaluate(READING(EMBED));
+    check(
+      "reopened, it is at its start with the prompt focused",
+      FROM_THE_TOP(again) && again.focused,
+      again,
+    );
+  },
+);
 
 // A touch screen keeps :hover on the last thing tapped: a tapped button must not stay filled.
 await run(
