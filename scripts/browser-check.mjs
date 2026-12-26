@@ -1877,6 +1877,20 @@ await run(
     );
   },
 );
+// How far the last echoed command sits below the pane's top edge, and the prompt below its bottom.
+const READING = (root) => `(() => {
+  const log = document.querySelector('${root} [role="log"]');
+  const pane = ${shellBox(root)}.getBoundingClientRect();
+  const cmd = [...log.querySelectorAll("[data-line]")].findLast((l) => l.children.length === 2);
+  const input = document.querySelector('${root} input').getBoundingClientRect();
+  return {
+    cmd: cmd?.lastElementChild.textContent,
+    cmdAt: Math.round(cmd?.getBoundingClientRect().top - pane.top),
+    promptAt: Math.round(input.bottom - pane.bottom),
+  };
+})()`;
+const FROM_THE_TOP = (s) =>
+  s.cmd?.endsWith("resume.md") && Math.abs(s.cmdAt) <= 1 && s.promptAt > 200;
 // The resume as text: its button in each shell prints it, ending on the way to the PDF.
 const RESUME_SHOWN = (root) => `(() => {
   const log = document.querySelector('${root} [role="log"]');
@@ -1887,6 +1901,7 @@ const RESUME_SHOWN = (root) => `(() => {
     link: !!log.querySelector('a[href="https://github.com/Danh295"]'),
     over: log.scrollWidth - log.clientWidth,
     y: Math.round(scrollY),
+    ...(${READING(root)}),
   };
 })()`;
 await run(
@@ -1908,6 +1923,17 @@ await run(
     check("it prints the resume with its links and the pdf hint", s.said && s.hint && s.link, s);
     check("nothing runs off the side", s.over <= 0, s);
     check("the page behind stays where it was", s.y === y, { ...s, was: y });
+    check("it is shown from its first line", FROM_THE_TOP(s), s);
+    await tab.evaluate(`${ROW(EMBED)}.scrollLeft = 0`);
+    await sleep(100);
+    await tab.tap(ROW_BTN(EMBED, "ls"));
+    await sleep(1500);
+    const next = await tab.evaluate(READING(EMBED));
+    check(
+      "the next command goes back to the prompt",
+      next.cmd === "ls" && next.promptAt <= 0,
+      next,
+    );
   },
 );
 await run("cat resume.md is terminal mode's 7 (1291×808)", DESKTOP, async (tab) => {
@@ -1917,6 +1943,11 @@ await run("cat resume.md is terminal mode's 7 (1291×808)", DESKTOP, async (tab)
   await sleep(1800);
   const s = await tab.evaluate(RESUME_SHOWN(TERM));
   check("it prints the resume with its links and the pdf hint", s.said && s.hint && s.link, s);
+  check("it is shown from its first line", FROM_THE_TOP(s), s);
+  await tab.key("h");
+  await sleep(300);
+  const typed = await tab.evaluate(READING(TERM));
+  check("typing goes back to the prompt", typed.promptAt <= 0, typed);
 });
 
 // A touch screen keeps :hover on the last thing tapped: a tapped button must not stay filled.

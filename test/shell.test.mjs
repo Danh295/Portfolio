@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { resolve } from "@/lib/shell/fs";
 import { shell } from "@/lib/shell";
 import { histStep } from "@/lib/shell/history";
-import { commandRow } from "@/lib/shell/spec";
+import { commandRow, outputStart } from "@/lib/shell/spec";
 import { site } from "@/config/site";
 
 const run = (line, cwd = []) => shell.runLine(line, "embed", { cwd });
@@ -242,6 +242,19 @@ test("cat resume.md prints the resume, however it's named, and leaves the page a
     assert.deepEqual([hint.t, hint.text], ["hint", "xdg-open resume.pdf"]);
     assert.equal(run(hint.cmd, ["skills"]).fx.href, site.resume);
   }
+});
+
+test("a command that opens with the resume is read from its first line, any other from its end", () => {
+  const before = run("ls").out;
+  const start = (line, cwd) => outputStart([...before, ...run(line, cwd).out]);
+  for (const line of ["cat resume.md", "cat resume", "cd ~ && cat resume.md"])
+    assert.equal(start(line), before.length, line);
+  // `clear` drops the echoed command too, so the resume itself is the first line.
+  assert.equal(outputStart(run("clear && cat resume.md").out), 0);
+  for (const line of ["whoami", "cat resume.pdf", "ls && cat resume.md", "cat about.txt resume.md"])
+    assert.equal(start(line), -1, line);
+  assert.equal(outputStart([...run("cat resume.md").out, ...run("whoami").out]), -1, "then whoami");
+  assert.equal(outputStart([]), -1);
 });
 
 test("xdg-open opens the resume page for either resume file", () => {

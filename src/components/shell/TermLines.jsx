@@ -26,7 +26,7 @@ export default function TermLines({
     switch (l.t) {
       case "cmd":
         return (
-          <div key={key} className={`${styles.cmd} ${v}`}>
+          <div key={key} data-line={i} className={`${styles.cmd} ${v}`}>
             <span className={styles.mid}>{promptText(variant, l.cwd)}</span>
             <span>{l.text}</span>
           </div>
@@ -67,7 +67,7 @@ export default function TermLines({
         );
       case "h":
         return (
-          <div key={key} className={`${styles.h} ${v}`}>
+          <div key={key} data-line={i} className={`${styles.h} ${v}`}>
             {l.text}
           </div>
         );

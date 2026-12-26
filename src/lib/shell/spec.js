@@ -119,3 +119,12 @@ export const CMDS = Object.keys(SPEC);
 // A prompt as both shells print it (live and in the log): terminal mode names the host.
 export const promptText = (variant, cwd) =>
   (variant === "term" ? "danny@portfolio " : "") + cwd + " %";
+
+/**
+ * Where to start reading the newest command's output: the index of its first line (the echoed
+ * command) when the output opens with a line marked `top`, or -1 to follow the prompt as usual.
+ */
+export function outputStart(lines) {
+  const cmd = lines.findLastIndex((l) => l.t === "cmd");
+  return lines[cmd + 1]?.top ? Math.max(cmd, 0) : -1;
+}

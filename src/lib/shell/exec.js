@@ -49,10 +49,11 @@ export function createShell(data) {
     return o;
   }
 
-  // `cat resume.md`: the resume's text, ending on the way to the PDF.
+  // `cat resume.md`: the resume's text, ending on the way to the PDF. It is several screens
+  // long, so the shell shows its start (`top`, see outputStart in spec.js).
   function resumeLines() {
     const o = [
-      { t: "h", text: resume.name },
+      { t: "h", text: resume.name, top: true },
       ...resume.links.map((l) => ({ t: "link", k: l.kind, href: l.href, text: l.text })),
     ];
     const section = (s, entry) => {

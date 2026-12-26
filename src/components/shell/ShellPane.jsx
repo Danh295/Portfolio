@@ -3,7 +3,7 @@
 import { useRef } from "react";
 import { isTouch } from "@/lib/egg/screen";
 import { pstr } from "@/lib/shell/fs";
-import { promptText } from "@/lib/shell/spec";
+import { outputStart, promptText } from "@/lib/shell/spec";
 import { useStickToBottom } from "@/lib/useStickToBottom";
 import TermLines from "./TermLines";
 import styles from "./ShellPane.module.css";
@@ -15,8 +15,9 @@ const LABELS = {
 
 /**
  * The shell pane both shells frame: the scrolling output log with the prompt under it.
- * It keeps itself pinned to the latest prompt and focuses the prompt on a click (not
- * after a drag-select). `variant` ("term" or "embed") picks the prompt, labels and sizing.
+ * It keeps itself pinned to the latest prompt (`cat resume.md` shows its start) and focuses the
+ * prompt on a click (not after a drag-select). `variant` ("term" or "embed") picks the prompt,
+ * labels and sizing.
  * `children` go above the log (terminal mode's banner). `bodyRef` is the scroll box, for a
  * caller that needs it (the egg checks it's on screen). `promptHidden`: a program (./egg)
  * has the foreground; the input stays, invisible, to take its keys. The egg props are
@@ -43,7 +44,7 @@ export default function ShellPane({
     contentRef = useRef(null);
   const boxRef = bodyRef ?? ownBodyRef;
   const labels = LABELS[variant];
-  useStickToBottom(boxRef, contentRef, session.lines);
+  useStickToBottom(boxRef, contentRef, session.lines, outputStart(session.lines));
 
   const focus = (e) => {
     if (e.target.closest("[data-no-focus]")) return; // the touch egg's buttons play, no keyboard
