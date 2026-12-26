@@ -2015,6 +2015,20 @@ await run(
       FROM_THE_TOP(again) && again.focused,
       again,
     );
+    await tab.send("Input.insertText", { text: "who" });
+    await sleep(300);
+    await tab.key("Escape");
+    await sleep(500);
+    await tab.key("`");
+    await sleep(700);
+    const half = await tab.evaluate(
+      `({ ...(${READING(EMBED)}), typed: document.querySelector('${EMBED} input').value })`,
+    );
+    check(
+      "reopened on a half-typed command, it shows it",
+      half.typed === "who" && half.promptAt <= 0,
+      half,
+    );
   },
 );
 

@@ -17,7 +17,8 @@ import { isTouch } from "@/lib/egg/screen";
  */
 export function useStickToBottom(bodyRef, contentRef, { input, output, start = -1 }) {
   const pinned = useRef(true),
-    startRef = useRef(start);
+    startRef = useRef(start),
+    typedRef = useRef(false); // the prompt holds a half-typed command
 
   useEffect(() => {
     const body = bodyRef.current,
@@ -51,17 +52,21 @@ export function useStickToBottom(bodyRef, contentRef, { input, output, start = -
 
   useEffect(() => {
     const body = bodyRef.current;
+    typedRef.current = !!input;
+    if (input) startRef.current = -1; // done reading from the start
     if (!body) return;
     pinned.current = true;
     body.scrollTop = body.scrollHeight;
   }, [bodyRef, input]);
 
   // After the one above: a command that ran also emptied the prompt, and its output decides.
+  // A shell reopened on a half-typed command shows that.
   useEffect(() => {
     const body = bodyRef.current;
     if (!body) return;
-    startRef.current = start;
-    const line = start < 0 ? null : body.querySelector(`[data-line="${start}"]`);
+    const from = typedRef.current ? -1 : start;
+    startRef.current = from;
+    const line = from < 0 ? null : body.querySelector(`[data-line="${from}"]`);
     pinned.current = !line;
     if (line) body.scrollTop += line.getBoundingClientRect().top - body.getBoundingClientRect().top;
     else body.scrollTop = body.scrollHeight;
