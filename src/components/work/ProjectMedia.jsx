@@ -12,11 +12,12 @@ import styles from "./ProjectMedia.module.css";
 // The smallest font (px) a cover cell is drawn at: a narrow screen gets fewer, still readable
 // columns instead of a texture of specks.
 const MIN_FONT = 7;
-// The share of a still that has to show between the sticky bars before it uncovers, and the
-// report just under it: without that second threshold a still scrolled back out to a hair
-// under the share is never reported again, and stays "seen".
+// The share of a still that has to show between the sticky bars before it uncovers (a report
+// on the line can round a hair under it). The observer also reports just below, so that a
+// still scrolled back out stops counting as seen (inferred from how thresholds report).
 const SEEN_SHARE = 0.2,
-  SEEN_MIN = SEEN_SHARE - 0.01;
+  SEEN_MIN = SEEN_SHARE - 0.001,
+  SEEN_BELOW = SEEN_SHARE - 0.01;
 // A reveal takes REVEAL_MS in 6 steps (3 under reduced motion): stepped, nothing glides.
 const REVEAL_MS = 600;
 // The private placeholder scrambles for about 500ms in 5 steps, then locks.
@@ -164,7 +165,7 @@ function Still({ item, sizes }) {
           seen = entries.at(-1).intersectionRatio >= SEEN_MIN;
           tryStart();
         },
-        { rootMargin: `-${navH}px 0px -${barH}px 0px`, threshold: [SEEN_MIN, SEEN_SHARE] },
+        { rootMargin: `-${navH}px 0px -${barH}px 0px`, threshold: [SEEN_BELOW, SEEN_SHARE] },
       );
       io.observe(el);
     };

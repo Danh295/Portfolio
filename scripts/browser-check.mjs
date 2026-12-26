@@ -5435,6 +5435,8 @@ const COVER = `(() => {
     below: s.getBoundingClientRect().top >= innerHeight,
   };
 })()`;
+const IMAGE = `(() => { const i = ${MEDIA_STILL}.querySelector("img");
+  return { complete: i.complete, width: i.naturalWidth }; })()`;
 const INTO_VIEW = `${MEDIA_STILL}.scrollIntoView({ block: "center" })`;
 // Scroll to the still and read the cover every 25ms for `ms`: each distinct partial state.
 const SEEN = (ms) => `(async () => {
@@ -5550,7 +5552,7 @@ await run(
 );
 
 await run(
-  "project media: a still hidden behind the bottom bar stays covered (390×844, touch)",
+  "project media: a still hidden behind a sticky bar stays covered (390×844, touch)",
   { ...PHONE, mobile: true },
   async (tab) => {
     await mediaPage(tab);
@@ -5564,6 +5566,21 @@ await run(
     const st = await tab.evaluate(COVER);
     check("premise: a fifth or more of it is in the window, behind the bar", at.inWindow > 0.2, at);
     check("and it stays covered", st.phase === "idle" && st.frac === 0, st);
+    // The same under the nav. The still is last on its page, so give the page room to go.
+    await tab.evaluate(`document.body.style.paddingBottom = "100vh"`);
+    const top = await tab.evaluate(`(() => { const r = ${MEDIA_STILL}.getBoundingClientRect();
+      const nav = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--nav-h"));
+      scrollBy(0, r.bottom - nav);
+      const now = ${MEDIA_STILL}.getBoundingClientRect();
+      return { inWindow: now.bottom / now.height, bottom: now.bottom, nav }; })()`);
+    await sleep(1400);
+    const under = await tab.evaluate(COVER);
+    check(
+      "premise: a fifth or more of it is in the window, behind the nav",
+      top.inWindow > 0.2 && top.bottom <= top.nav + 1,
+      top,
+    );
+    check("and there too it stays covered", under.phase === "idle" && under.frac === 0, under);
   },
 );
 
@@ -5572,13 +5589,13 @@ await run(
   SHORT,
   async (tab) => {
     await tab.send("Network.enable");
-    await tab.send("Network.setBlockedURLs", { urls: ["*/media/*"] });
+    await tab.send("Network.setBlockedURLs", { urls: ["*/Portfolio/media/*"] });
     await mediaPage(tab);
     await tab.evaluate(INTO_VIEW);
     await sleep(1400);
     const st = await tab.evaluate(COVER);
-    const loaded = await tab.evaluate(`${MEDIA_STILL}.querySelector("img").naturalWidth`);
-    check("premise: the picture never arrived", loaded === 0, { loaded });
+    const img = await tab.evaluate(IMAGE);
+    check("premise: the picture was asked for and failed", img.complete && img.width === 0, img);
     check("and it stays covered", st.phase === "idle" && st.frac === 0, st);
   },
 );
@@ -5588,7 +5605,7 @@ await run(
   SHORT,
   async (tab) => {
     // Paused requests wait until the domain is disabled again.
-    await tab.send("Fetch.enable", { patterns: [{ urlPattern: "*/media/*" }] });
+    await tab.send("Fetch.enable", { patterns: [{ urlPattern: "*/Portfolio/media/*" }] });
     await mediaPage(tab);
     await tab.evaluate(INTO_VIEW);
     await sleep(1400);
@@ -5608,6 +5625,8 @@ await run(
       away.below && away.phase === "idle",
       away,
     );
+    const img = await tab.evaluate(IMAGE);
+    check("premise: the picture had arrived by then", img.complete && img.width > 0, img);
     await tab.evaluate(INTO_VIEW);
     await sleep(1400);
     const after = await tab.evaluate(COVER);
