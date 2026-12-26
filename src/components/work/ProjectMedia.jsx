@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { site } from "@/config/site";
+import { BARS_MEASURED, readBars } from "@/lib/bars";
 import grids from "@/data/media-grids.json";
 import { mediaItems } from "@/lib/media";
 import { gridRows, revealOrder, revealCount, scrambleFrame, seedFrom } from "@/lib/ascii/image";
@@ -11,8 +12,11 @@ import styles from "./ProjectMedia.module.css";
 // The smallest font (px) a cover cell is drawn at: a narrow screen gets fewer, still readable
 // columns instead of a texture of specks.
 const MIN_FONT = 7;
-// The share of a still that has to be on screen before it uncovers.
-const SEEN_SHARE = 0.2;
+// The share of a still that has to show between the sticky bars before it uncovers, and the
+// report just under it: without that second threshold a still scrolled back out to a hair
+// under the share is never reported again, and stays "seen".
+const SEEN_SHARE = 0.2,
+  SEEN_MIN = SEEN_SHARE - 0.01;
 // A reveal takes REVEAL_MS in 6 steps (3 under reduced motion): stepped, nothing glides.
 const REVEAL_MS = 600;
 // The private placeholder scrambles for about 500ms in 5 steps, then locks.
@@ -118,10 +122,18 @@ function Still({ item, sizes }) {
     const el = boxRef.current;
     if (!el || startedRef.current) return;
     const img = el.querySelector("img");
-    let seen = false,
+    let io,
+      seen = false,
       cancelled = false;
+    // Stop watching, once the reveal has started or the still goes.
+    const stop = () => {
+      io.disconnect();
+      img.removeEventListener("load", tryStart);
+      window.removeEventListener(BARS_MEASURED, observe);
+    };
     const start = () => {
       if (cancelled || !seen || startedRef.current) return;
+      stop();
       startedRef.current = true;
       setPhase("revealing");
       const steps = reduced ? 3 : 6,
@@ -138,24 +150,30 @@ function Still({ item, sizes }) {
         }
       }, every);
     };
-    // A failed decode leaves the drawing; the picture's load event asks again.
+    // A decode that fails leaves the drawing up; the next load or threshold report asks again.
     const tryStart = () => {
       if (seen) img.decode().then(start, () => {});
     };
-    const io = new IntersectionObserver(
-      (entries) => {
-        // The ratio, not isIntersecting: a first report can say "intersecting" for a sliver.
-        seen = entries.at(-1).intersectionRatio >= SEEN_SHARE - 0.01;
-        tryStart();
-      },
-      { threshold: SEEN_SHARE },
-    );
-    io.observe(el);
+    // (Re)built when the bars are measured: what they cover isn't on screen.
+    const observe = () => {
+      io?.disconnect();
+      const { navH, barH } = readBars();
+      io = new IntersectionObserver(
+        (entries) => {
+          // The ratio, not isIntersecting: a first report can say "intersecting" for a sliver.
+          seen = entries.at(-1).intersectionRatio >= SEEN_MIN;
+          tryStart();
+        },
+        { rootMargin: `-${navH}px 0px -${barH}px 0px`, threshold: [SEEN_MIN, SEEN_SHARE] },
+      );
+      io.observe(el);
+    };
+    observe();
     img.addEventListener("load", tryStart);
+    window.addEventListener(BARS_MEASURED, observe);
     return () => {
       cancelled = true;
-      io.disconnect();
-      img.removeEventListener("load", tryStart);
+      stop();
     };
   }, [reduced]);
 

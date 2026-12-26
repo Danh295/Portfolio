@@ -5442,7 +5442,7 @@ const SEEN = (ms) => `(async () => {
   ${INTO_VIEW};
   while (performance.now() - t0 < ${ms}) {
     const st = ${COVER};
-    if (st.coverShown && st.frac > 0 && st.phase !== "done") seen.set(st.frac, st.ink);
+    if (st.coverShown && st.frac > 0 && st.ink > 0 && st.phase !== "done") seen.set(st.frac, st.ink);
     await new Promise((r) => setTimeout(r, 25));
   }
   return JSON.stringify([...seen]);
@@ -5522,9 +5522,10 @@ await run(
   SHORT,
   async (tab) => {
     await mediaPage(tab);
-    // Leave a tenth of it above the bottom edge.
+    // Leave a tenth of it above the bottom bar.
     await tab.evaluate(`(() => { const r = ${MEDIA_STILL}.getBoundingClientRect();
-      scrollBy(0, r.top - innerHeight + r.height / 10); })()`);
+      const bar = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--bar-h"));
+      scrollBy(0, r.top - (innerHeight - bar) + r.height / 10); })()`);
     await sleep(1400);
     const st = await tab.evaluate(COVER);
     check("premise: part of it is on screen", !st.below, st);
@@ -5549,6 +5550,40 @@ await run(
 );
 
 await run(
+  "project media: a still hidden behind the bottom bar stays covered (390×844, touch)",
+  { ...PHONE, mobile: true },
+  async (tab) => {
+    await mediaPage(tab);
+    // Over a fifth of it inside the window, all of that under the bar.
+    const at = await tab.evaluate(`(() => { const r = ${MEDIA_STILL}.getBoundingClientRect();
+      const bar = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--bar-h"));
+      scrollBy(0, r.top - (innerHeight - bar));
+      const now = ${MEDIA_STILL}.getBoundingClientRect();
+      return { inWindow: (innerHeight - now.top) / now.height, bar }; })()`);
+    await sleep(1400);
+    const st = await tab.evaluate(COVER);
+    check("premise: a fifth or more of it is in the window, behind the bar", at.inWindow > 0.2, at);
+    check("and it stays covered", st.phase === "idle" && st.frac === 0, st);
+  },
+);
+
+await run(
+  "project media: a picture that fails to load keeps its drawing (1291×300)",
+  SHORT,
+  async (tab) => {
+    await tab.send("Network.enable");
+    await tab.send("Network.setBlockedURLs", { urls: ["*/media/*"] });
+    await mediaPage(tab);
+    await tab.evaluate(INTO_VIEW);
+    await sleep(1400);
+    const st = await tab.evaluate(COVER);
+    const loaded = await tab.evaluate(`${MEDIA_STILL}.querySelector("img").naturalWidth`);
+    check("premise: the picture never arrived", loaded === 0, { loaded });
+    check("and it stays covered", st.phase === "idle" && st.frac === 0, st);
+  },
+);
+
+await run(
   "project media: the drawing stays up while the picture is still loading (1291×300)",
   SHORT,
   async (tab) => {
@@ -5563,10 +5598,20 @@ await run(
       held.phase === "idle" && held.frac === 0,
       held,
     );
+    await tab.evaluate(`scrollTo(0, 0)`);
+    await sleep(300);
     await tab.send("Fetch.disable");
     await sleep(2000);
+    const away = await tab.evaluate(COVER);
+    check(
+      "it arrives after the still has scrolled away: still covered",
+      away.below && away.phase === "idle",
+      away,
+    );
+    await tab.evaluate(INTO_VIEW);
+    await sleep(1400);
     const after = await tab.evaluate(COVER);
-    check("and it uncovers once the picture arrives", after.phase === "done", after);
+    check("and it uncovers once scrolled back to", after.phase === "done", after);
   },
 );
 
