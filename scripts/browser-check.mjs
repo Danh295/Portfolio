@@ -5530,7 +5530,12 @@ await run(
       scrollBy(0, r.top - (innerHeight - bar) + r.height / 10); })()`);
     await sleep(1400);
     const st = await tab.evaluate(COVER);
-    check("premise: part of it is on screen", !st.below, st);
+    const share = await tab.evaluate(`(() => { const r = ${MEDIA_STILL}.getBoundingClientRect();
+      const bar = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--bar-h"));
+      return (innerHeight - bar - r.top) / r.height; })()`);
+    check("premise: about a tenth of it shows above the bar", share > 0.05 && share < 0.15, share);
+    const img = await tab.evaluate(IMAGE);
+    check("premise: its picture has arrived", img.complete && img.width > 0, img);
     check("and it stays covered", st.phase === "idle" && st.frac === 0, st);
   },
 );
@@ -5565,6 +5570,8 @@ await run(
     await sleep(1400);
     const st = await tab.evaluate(COVER);
     check("premise: a fifth or more of it is in the window, behind the bar", at.inWindow > 0.2, at);
+    const img = await tab.evaluate(IMAGE);
+    check("premise: its picture has arrived", img.complete && img.width > 0, img);
     check("and it stays covered", st.phase === "idle" && st.frac === 0, st);
     // The same under the nav. The still is last on its page, so give the page room to go.
     await tab.evaluate(`document.body.style.paddingBottom = "100vh"`);
@@ -5581,6 +5588,33 @@ await run(
       top,
     );
     check("and there too it stays covered", under.phase === "idle" && under.frac === 0, under);
+  },
+);
+
+// herdr bridge's phone picture in one column: a fifth of it is more than fits between the bars.
+await run(
+  "project media: a still too tall for a short window uncovers too (740×1000 turned to 740×320, touch)",
+  { width: 740, height: 1000, mobile: true },
+  async (tab) => {
+    await tab.go("projects/herdr-bridge/", 3500);
+    const TALL_STILL = `document.querySelectorAll('section[aria-label="media"] [data-phase]')[1]`;
+    const before = await tab.evaluate(`${TALL_STILL}.dataset.phase`);
+    check("premise: it is covered before it is scrolled to", before === "idle", before);
+    await tab.send("Emulation.setDeviceMetricsOverride", {
+      width: 740,
+      height: 320,
+      deviceScaleFactor: 1,
+      mobile: true,
+    });
+    await sleep(300);
+    const fit = await tab.evaluate(`(() => { const cs = getComputedStyle(document.documentElement);
+      const px = (v) => parseFloat(cs.getPropertyValue(v));
+      ${TALL_STILL}.scrollIntoView({ block: "center" });
+      return (innerHeight - px("--nav-h") - px("--bar-h")) / ${TALL_STILL}.offsetHeight; })()`);
+    check("premise: a fifth of it doesn't fit between the bars", fit < 0.2, fit);
+    await sleep(1400);
+    const after = await tab.evaluate(`${TALL_STILL}.dataset.phase`);
+    check("and it uncovers", after === "done", after);
   },
 );
 

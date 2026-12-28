@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { site } from "@/config/site";
 import { BARS_MEASURED, readBars } from "@/lib/bars";
 import grids from "@/data/media-grids.json";
-import { mediaItems } from "@/lib/media";
+import { mediaItems, seenShare } from "@/lib/media";
 import { gridRows, revealOrder, revealCount, scrambleFrame, seedFrom } from "@/lib/ascii/image";
 import { useReducedMotion } from "@/lib/useReducedMotion";
 import styles from "./ProjectMedia.module.css";
@@ -12,12 +12,11 @@ import styles from "./ProjectMedia.module.css";
 // The smallest font (px) a cover cell is drawn at: a narrow screen gets fewer, still readable
 // columns instead of a texture of specks.
 const MIN_FONT = 7;
-// The share of a still that has to show between the sticky bars before it uncovers (a report
-// on the line can round a hair under it). The observer also reports just below, so that a
-// still scrolled back out stops counting as seen (inferred from how thresholds report).
-const SEEN_SHARE = 0.2,
-  SEEN_MIN = SEEN_SHARE - 0.001,
-  SEEN_BELOW = SEEN_SHARE - 0.01;
+// A still uncovers once `seenShare` of it shows between the sticky bars, give or take a hair (a
+// report on the line can round under it). The observer also reports just below, so that a still
+// scrolled back out stops counting as seen. (Both inferred from how thresholds report.)
+const SEEN_SLACK = 0.001,
+  SEEN_BELOW = 0.01;
 // A reveal takes REVEAL_MS in 6 steps (3 under reduced motion): stepped, nothing glides.
 const REVEAL_MS = 600;
 // The private placeholder scrambles for about 500ms in 5 steps, then locks.
@@ -131,6 +130,7 @@ function Still({ item, sizes }) {
       io.disconnect();
       img.removeEventListener("load", tryStart);
       window.removeEventListener(BARS_MEASURED, observe);
+      window.removeEventListener("resize", observe);
     };
     const start = () => {
       if (cancelled || !seen || startedRef.current) return;
@@ -151,27 +151,31 @@ function Still({ item, sizes }) {
         }
       }, every);
     };
-    // A decode that fails leaves the drawing up; the next load or threshold report asks again.
+    // A decode that fails leaves the drawing up; the next load or threshold report asks
+    // again (inferred: only a failed download is checked).
     const tryStart = () => {
       if (seen) img.decode().then(start, () => {});
     };
-    // (Re)built when the bars are measured: what they cover isn't on screen.
+    // (Re)built when the bars are measured (what they cover isn't on screen) or the window is
+    // resized (the share depends on the room between them).
     const observe = () => {
       io?.disconnect();
       const { navH, barH } = readBars();
+      const share = seenShare(el.clientHeight, window.innerHeight - navH - barH);
       io = new IntersectionObserver(
         (entries) => {
           // The ratio, not isIntersecting: a first report can say "intersecting" for a sliver.
-          seen = entries.at(-1).intersectionRatio >= SEEN_MIN;
+          seen = entries.at(-1).intersectionRatio >= share - SEEN_SLACK;
           tryStart();
         },
-        { rootMargin: `-${navH}px 0px -${barH}px 0px`, threshold: [SEEN_BELOW, SEEN_SHARE] },
+        { rootMargin: `-${navH}px 0px -${barH}px 0px`, threshold: [share - SEEN_BELOW, share] },
       );
       io.observe(el);
     };
     observe();
     img.addEventListener("load", tryStart);
     window.addEventListener(BARS_MEASURED, observe);
+    window.addEventListener("resize", observe);
     return () => {
       cancelled = true;
       stop();

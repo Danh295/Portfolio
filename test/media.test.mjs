@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
-import { mediaItems, mediaKey } from "@/lib/media";
+import { mediaItems, mediaKey, seenShare } from "@/lib/media";
 import { projects } from "@/data/projects";
 import grids from "@/data/media-grids.json" with { type: "json" };
 
@@ -19,6 +19,16 @@ test("mediaKey: the one place the slug/file key is made (the grids, the page and
     "",
   );
   assert.equal(m.key, mediaKey("p", "a"));
+});
+
+test("seenShare: a fifth, less for a still too tall for the window, never nothing", () => {
+  assert.equal(seenShare(500, 700), 0.2);
+  assert.equal(seenShare(1000, 400), 0.2); // half the band is exactly a fifth
+  assert.equal(seenShare(1000, 300), 0.15);
+  assert.equal(seenShare(1000, 0), 0.02);
+  assert.equal(seenShare(0, 700), 0.2);
+  // The tallest still there is, in the shortest window measured: it has to fit.
+  assert.ok(seenShare(1213, 204) * 1213 < 204);
 });
 
 test("mediaItems: no media field, no items", () => {

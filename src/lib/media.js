@@ -13,6 +13,14 @@ const TYPES = [
 /** The key a picture goes by in media-grids.json and on the page: `<project slug>/<file>`. */
 export const mediaKey = (slug, file) => `${slug}/${file}`;
 
+/**
+ * The share of a still that has to show before it uncovers: a fifth, or as much as fills half
+ * the `band` between the sticky bars when the still is so tall that this is less (in a short
+ * window a fifth of a tall one may never fit). Never 0: a sliver is not enough.
+ */
+export const seenShare = (height, band) =>
+  Math.min(0.2, Math.max(0.02, band / 2 / Math.max(1, height)));
+
 /** `grids` is src/data/media-grids.json; `base` the site's basePath ("" in dev). */
 export function mediaItems(project, grids, base) {
   return (project.media ?? []).map((m) => {
