@@ -95,6 +95,188 @@ export const projects = [
     ],
   },
   {
+    slug: "picklelarp-live",
+    title: "picklelarp live",
+    category: "hackathon",
+    org: "LarpHacks",
+    role: "team of 2 · pose tracking, swing detection and coaching",
+    context: "computer vision, pose tracking, desktop app",
+    timeline: "nov 1, 2026",
+    year: "2026",
+    purpose:
+      "a webcam app that turns a rec pickleball player into a televised pro: swing a paddle at air and it tracks your arm, flies a ball off your hand, and puts you in a broadcast with a radar gun that inflates your speed",
+    bullets: [
+      "built the part that watches you: it follows your body through a webcam, smooths out the shaky readings, and walks you through a guided setup (step into frame, hold still, raise your paddle hand) before going live",
+      "tested the swing detector against 200 random variants of each wrong move: up-and-down arm moves fired 76 times and outward sweeps 58, so i made a swing have to cross the body, and after that both fired 0 times while 200 of 200 real swings still counted",
+      "added a ball that leaves your hand at the moment of contact and flies the way your arm moved, and a coach that gives a short tip after each swing (speed, elbow, swing path, contact angle) from simple rules on your pose",
+      "made the screens explain themselves to strangers: step labels, a framing outline, a how-to-play card, and a nudge after 8 seconds without a swing",
+    ],
+    tags: ["JavaScript", "MediaPipe", "Electron", "Web Audio", "HTML/CSS"],
+    links: [{ label: "GitHub", href: repoUrl("larphacks-picklelarp-live") }],
+    media: [
+      {
+        file: "live",
+        alt: "the live broadcast: a lime stick-figure skeleton in an empty room has just swung across its body, a pickleball flies off left with a trail, the speed boxes read 178 mph, the banner says you, world no. 1 (self-reported), 178 mph, world record, a coach tip says contact is very low, and a sponsor ticker runs along the bottom",
+        caption:
+          "live: a swing across the body counts, and the radar gun multiplies the real speed by 16.5 for the broadcast (a scripted skeleton stands in for a player here)",
+      },
+      {
+        file: "setup",
+        alt: "the guided setup: the skeleton holds a t-pose behind a big countdown ring showing 1, and the label reads step 3 of 4, hold still, measuring you",
+        caption:
+          "setup: it walks you through stepping into frame, a t-pose and holding still while it measures your shoulders, torso and arms, then you raise your paddle hand to go live",
+      },
+      {
+        file: "replay",
+        alt: "the swing replay panel: swing 2 of 2, needs work, 11 mph real, a small skeleton with its wrist path drawn in colour, tabs for backswing, forward swing, contact and follow-through, and the follow-through tip to finish across your body",
+        caption:
+          "swing replay: press r to step back through your last swings as a skeleton, split into backswing, forward swing, contact and follow-through, each with a tip",
+      },
+    ],
+  },
+  {
+    slug: "opera-ai",
+    title: "opera ai",
+    category: "hackathon",
+    org: "Hack Canada 2026 · 2x winner",
+    role: "team of 4 · frontend, speech and the repair instructions generator",
+    location: "SPUR Innovation Center",
+    context: "frontend, multimodal AI, voice",
+    timeline: "mar 6–8, 2026",
+    year: "2026",
+    purpose:
+      "a multimodal repair assistant that helps users identify appliance problems from photos or video and produces clearer, more actionable repair instructions",
+    bullets: [
+      "built the web frontend: the landing page, a photo and video upload screen using Cloudinary's upload widget, and the layout of the dashboard for the diagnosis",
+      "added speech input so you can describe the fault out loud (Chromium browsers only)",
+      "wrote the instructions generator: it reads a product manual and writes IKEA-style repair steps, plus a voice function that reads each step aloud with ElevenLabs",
+      "set up the first backend (initial server setup)",
+      "the team won over $2k across 2 tracks",
+    ],
+    tags: [
+      "Python",
+      "FastAPI",
+      "Gemini API",
+      "Next.js",
+      "React",
+      "Cloudinary",
+      "ElevenLabs",
+      "HTML/CSS",
+    ],
+    links: [{ label: "GitHub", href: "https://github.com/smitsp11/HackCanada26" }],
+    media: [
+      {
+        file: "step",
+        alt: "the repair dashboard on step 5 of 10: a line drawing of a gloved hand unscrewing a furnace's igniter bracket, the instruction in large type, previous, next step and i'm stuck buttons, and a side panel naming the furnace model and a cracked igniter as the fault",
+        caption:
+          "the repair dashboard: one step at a time, with a drawing and the instruction. this is the app's built-in furnace demo",
+      },
+      {
+        file: "upload",
+        alt: "the upload screen: three mounted files, a photo of a furnace's model plate, a photo of its inside and a video, above a problem box saying the furnace clicks and the fan runs but there is no flame or heat, and an execute diagnostic button",
+        caption:
+          "the upload screen: two photos, a video and a description of what's wrong (the demo furnace again)",
+      },
+    ],
+  },
+  {
+    slug: "puppetmaster",
+    title: "puppetmaster",
+    category: "hackathon",
+    org: "DDC x Ignition Hacks · 2nd place overall",
+    role: "team of 2 · built most of it",
+    context: "real-time pose detection, browser animation tools",
+    timeline: "apr 2026",
+    year: "2026",
+    purpose:
+      "a browser-based animation studio that tracks your pose with a webcam and drives a 2D puppet in real time, so animations are performed rather than keyframed — won second place overall",
+    bullets: [
+      "built the recording flow around MediaPipe pose detection, including hands-free gesture controls to start, stop and cancel a take",
+      "added an NLE-style timeline with clip trimming and append-recording, so takes can be edited after the fact",
+      "built the layered asset system and an export that composites the layers into a standalone, shareable HTML player",
+    ],
+    tags: [
+      "Next.js",
+      "React",
+      "TypeScript",
+      "Tailwind CSS",
+      "MediaPipe",
+      "HTML5 Canvas",
+      "HTML/CSS",
+    ],
+    links: [
+      { label: "GitHub", href: repoUrl("PuppetMaster") },
+      { label: "Devpost", href: "https://devpost.com/software/puppetmaster" },
+    ],
+    media: [
+      {
+        file: "record",
+        alt: "recording in the puppetmaster editor: a green tracked skeleton over a drawn room in the mocap panel, a teal cartoon puppet on the stage in the same pose with a yellow star on its raised hand, a star layer bound to the right hand in the properties panel, and a timeline of 908 frames",
+        caption:
+          "recording: the puppet copies the tracked pose, with a star pinned to its hand as a separate layer (a scripted skeleton stands in for a person here)",
+      },
+      {
+        file: "gesture",
+        alt: "the hands-free start: the skeleton and puppet hold one hand straight up, and a box over the dimmed stage counts down with a red 2 and the line arm ok, get ready next",
+        caption:
+          "hands-free start: hold your right hand above your head for four seconds, get a short countdown, and it starts recording",
+      },
+      {
+        file: "trim",
+        alt: "trimming a take: the timeline's clip is tinted red up to a white trim handle near frame 721, and the frames after it are greyed out, with the puppet on the stage above",
+        caption:
+          "trimming a take: drag the handles on the timeline and let go to cut what's outside them",
+      },
+    ],
+  },
+  {
+    slug: "anifriend",
+    title: "anifriend",
+    category: "hackathon",
+    org: "Ctrl-Hack-Del 2.0 · winner",
+    role: "team of 4 · project setup, Live2D avatar and mouth sync",
+    location: "York University",
+    context: "AI chat, animated characters, speech-synced mouth movement",
+    timeline: "feb 14–22, 2026",
+    year: "2026",
+    purpose:
+      "an interactive AI dating sim featuring Live2D characters, voice synthesis, and real-time lip sync for a playful conversational experience — winner of the Best Valentine's Day Hack",
+    bullets: [
+      "set up the project and got the Live2D character showing in the browser, then added a second, male character",
+      "tied the character's mouth to the voice so its lips move with the spoken reply",
+      "added friendly error messages for when the AI or voice services fail",
+      "drew the diagram in the README that shows how a message becomes a spoken, lip-synced reply",
+    ],
+    tags: [
+      "Next.js",
+      "React",
+      "TypeScript",
+      "Tailwind CSS",
+      "ElevenLabs",
+      "PixiJS",
+      "Live2D",
+      "Framer Motion",
+      "HTML/CSS",
+    ],
+    links: [
+      { label: "GitHub", href: repoUrl("AniFriend") },
+      { label: "Devpost", href: "https://devpost.com/software/mybbg" },
+      { label: "live", href: "https://anifriend.vercel.app/" },
+    ],
+    media: [
+      {
+        file: "companions",
+        alt: "anifriend's start screen, titled choose your companion, with cards for arisa, chitose, surprise me and about us",
+        caption: "the companion picker",
+      },
+      {
+        file: "pipeline",
+        alt: "a flow diagram of how a message becomes a spoken, lip-synced reply: chat interface, gemini, elevenlabs, web audio, live2d and pixijs",
+        caption: "how a message becomes a spoken, lip-synced reply",
+      },
+    ],
+  },
+  {
     slug: "foldaway",
     title: "foldaway",
     category: "personal",
@@ -245,46 +427,6 @@ export const projects = [
     ],
   },
   {
-    slug: "picklelarp-live",
-    title: "picklelarp live",
-    category: "hackathon",
-    org: "LarpHacks",
-    role: "team of 2 · pose tracking, swing detection and coaching",
-    context: "computer vision, pose tracking, desktop app",
-    timeline: "nov 1, 2026",
-    year: "2026",
-    purpose:
-      "a webcam app that turns a rec pickleball player into a televised pro: swing a paddle at air and it tracks your arm, flies a ball off your hand, and puts you in a broadcast with a radar gun that inflates your speed",
-    bullets: [
-      "built the part that watches you: it follows your body through a webcam, smooths out the shaky readings, and walks you through a guided setup (step into frame, hold still, raise your paddle hand) before going live",
-      "tested the swing detector against 200 random variants of each wrong move: up-and-down arm moves fired 76 times and outward sweeps 58, so i made a swing have to cross the body, and after that both fired 0 times while 200 of 200 real swings still counted",
-      "added a ball that leaves your hand at the moment of contact and flies the way your arm moved, and a coach that gives a short tip after each swing (speed, elbow, swing path, contact angle) from simple rules on your pose",
-      "made the screens explain themselves to strangers: step labels, a framing outline, a how-to-play card, and a nudge after 8 seconds without a swing",
-    ],
-    tags: ["JavaScript", "MediaPipe", "Electron", "Web Audio", "HTML/CSS"],
-    links: [{ label: "GitHub", href: repoUrl("larphacks-picklelarp-live") }],
-    media: [
-      {
-        file: "live",
-        alt: "the live broadcast: a lime stick-figure skeleton in an empty room has just swung across its body, a pickleball flies off left with a trail, the speed boxes read 178 mph, the banner says you, world no. 1 (self-reported), 178 mph, world record, a coach tip says contact is very low, and a sponsor ticker runs along the bottom",
-        caption:
-          "live: a swing across the body counts, and the radar gun multiplies the real speed by 16.5 for the broadcast (a scripted skeleton stands in for a player here)",
-      },
-      {
-        file: "setup",
-        alt: "the guided setup: the skeleton holds a t-pose behind a big countdown ring showing 1, and the label reads step 3 of 4, hold still, measuring you",
-        caption:
-          "setup: it walks you through stepping into frame, a t-pose and holding still while it measures your shoulders, torso and arms, then you raise your paddle hand to go live",
-      },
-      {
-        file: "replay",
-        alt: "the swing replay panel: swing 2 of 2, needs work, 11 mph real, a small skeleton with its wrist path drawn in colour, tabs for backswing, forward swing, contact and follow-through, and the follow-through tip to finish across your body",
-        caption:
-          "swing replay: press r to step back through your last swings as a skeleton, split into backswing, forward swing, contact and follow-through, each with a tip",
-      },
-    ],
-  },
-  {
     slug: "baseline",
     title: "baseline",
     category: "hackathon",
@@ -330,56 +472,6 @@ export const projects = [
         file: "voice-check",
         alt: "the voice checks page: three steps (choose a person, review permission and setup, record and review), a search and a picker for the person, and notes on what happens in a check and how to keep it comfortable",
         caption: "setting up a voice check",
-      },
-    ],
-  },
-  {
-    slug: "puppetmaster",
-    title: "puppetmaster",
-    category: "hackathon",
-    org: "DDC x Ignition Hacks · 2nd place overall",
-    role: "team of 2 · built most of it",
-    context: "real-time pose detection, browser animation tools",
-    timeline: "apr 2026",
-    year: "2026",
-    purpose:
-      "a browser-based animation studio that tracks your pose with a webcam and drives a 2D puppet in real time, so animations are performed rather than keyframed — won second place overall",
-    bullets: [
-      "built the recording flow around MediaPipe pose detection, including hands-free gesture controls to start, stop and cancel a take",
-      "added an NLE-style timeline with clip trimming and append-recording, so takes can be edited after the fact",
-      "built the layered asset system and an export that composites the layers into a standalone, shareable HTML player",
-    ],
-    tags: [
-      "Next.js",
-      "React",
-      "TypeScript",
-      "Tailwind CSS",
-      "MediaPipe",
-      "HTML5 Canvas",
-      "HTML/CSS",
-    ],
-    links: [
-      { label: "GitHub", href: repoUrl("PuppetMaster") },
-      { label: "Devpost", href: "https://devpost.com/software/puppetmaster" },
-    ],
-    media: [
-      {
-        file: "record",
-        alt: "recording in the puppetmaster editor: a green tracked skeleton over a drawn room in the mocap panel, a teal cartoon puppet on the stage in the same pose with a yellow star on its raised hand, a star layer bound to the right hand in the properties panel, and a timeline of 908 frames",
-        caption:
-          "recording: the puppet copies the tracked pose, with a star pinned to its hand as a separate layer (a scripted skeleton stands in for a person here)",
-      },
-      {
-        file: "gesture",
-        alt: "the hands-free start: the skeleton and puppet hold one hand straight up, and a box over the dimmed stage counts down with a red 2 and the line arm ok, get ready next",
-        caption:
-          "hands-free start: hold your right hand above your head for four seconds, get a short countdown, and it starts recording",
-      },
-      {
-        file: "trim",
-        alt: "trimming a take: the timeline's clip is tinted red up to a white trim handle near frame 721, and the frames after it are greyed out, with the puppet on the stage above",
-        caption:
-          "trimming a take: drag the handles on the timeline and let go to cut what's outside them",
       },
     ],
   },
@@ -433,135 +525,35 @@ export const projects = [
     ],
   },
   {
-    slug: "opera-ai",
-    title: "opera ai",
+    slug: "sunlife-campus",
+    title: "sun life campus",
     category: "hackathon",
-    org: "Hack Canada 2026 · 2x winner",
-    role: "team of 4 · frontend, speech and the repair instructions generator",
-    location: "SPUR Innovation Center",
-    context: "frontend, multimodal AI, voice",
-    timeline: "mar 6–8, 2026",
-    year: "2026",
+    org: "GeeseHacks 2025",
+    role: "team of 3 · home page, challenge cards and shop",
+    location: "waterloo, on",
+    context: "student finance app, frontend, rewards",
+    timeline: "jan 25–26, 2025",
+    year: "2025",
     purpose:
-      "a multimodal repair assistant that helps users identify appliance problems from photos or video and produces clearer, more actionable repair instructions",
+      "a gamified student finance app that helps users track insurance-related finances, create AI-guided savings challenges, and earn rewards for healthy financial habits",
     bullets: [
-      "built the web frontend: the landing page, a photo and video upload screen using Cloudinary's upload widget, and the layout of the dashboard for the diagnosis",
-      "added speech input so you can describe the fault out loud (Chromium browsers only)",
-      "wrote the instructions generator: it reads a product manual and writes IKEA-style repair steps, plus a voice function that reads each step aloud with ElevenLabs",
-      "set up the first backend (initial server setup)",
-      "the team won over $2k across 2 tracks",
+      "built the home page: an insurance coverage card and a carousel of savings challenge cards with edit and delete buttons",
+      "built a prototype shop front where you spend points, plus the navbar and profile link",
+      "added the links on the learning page's education-centre buttons, and the favicon and page styling",
     ],
-    tags: [
-      "Python",
-      "FastAPI",
-      "Gemini API",
-      "Next.js",
-      "React",
-      "Cloudinary",
-      "ElevenLabs",
-      "HTML/CSS",
-    ],
-    links: [{ label: "GitHub", href: "https://github.com/smitsp11/HackCanada26" }],
+    tags: ["Next.js", "React", "TypeScript", "Tailwind CSS", "MongoDB", "HTML/CSS"],
+    links: [{ label: "GitHub", href: repoUrl("SunLifeCampus") }],
     media: [
       {
-        file: "step",
-        alt: "the repair dashboard on step 5 of 10: a line drawing of a gloved hand unscrewing a furnace's igniter bracket, the instruction in large type, previous, next step and i'm stuck buttons, and a side panel naming the furnace model and a cracked igniter as the fault",
+        file: "shop",
+        alt: "the rewards shop: four perks with photos and point prices, campus merch for 300, 15% off textbook purchases for 200, $35 cash back for 400 and free coffee at the campus cafe for 150, each with a buy button",
+        caption: "the rewards shop: perks cost points, and buying one takes them off your balance",
+      },
+      {
+        file: "home",
+        alt: "the home page: cards for available coverage, ranking, a 12-day streak and 1000 points, a cash back towards tuition progress bar, then three illustrated savings challenge cards, two with an edit button and one completed with a delete button",
         caption:
-          "the repair dashboard: one step at a time, with a drawing and the instruction. this is the app's built-in furnace demo",
-      },
-      {
-        file: "upload",
-        alt: "the upload screen: three mounted files, a photo of a furnace's model plate, a photo of its inside and a video, above a problem box saying the furnace clicks and the fan runs but there is no flame or heat, and an execute diagnostic button",
-        caption:
-          "the upload screen: two photos, a video and a description of what's wrong (the demo furnace again)",
-      },
-    ],
-  },
-  {
-    slug: "anifriend",
-    title: "anifriend",
-    category: "hackathon",
-    org: "Ctrl-Hack-Del 2.0 · winner",
-    role: "team of 4 · project setup, Live2D avatar and mouth sync",
-    location: "York University",
-    context: "AI chat, animated characters, speech-synced mouth movement",
-    timeline: "feb 14–22, 2026",
-    year: "2026",
-    purpose:
-      "an interactive AI dating sim featuring Live2D characters, voice synthesis, and real-time lip sync for a playful conversational experience — winner of the Best Valentine's Day Hack",
-    bullets: [
-      "set up the project and got the Live2D character showing in the browser, then added a second, male character",
-      "tied the character's mouth to the voice so its lips move with the spoken reply",
-      "added friendly error messages for when the AI or voice services fail",
-      "drew the diagram in the README that shows how a message becomes a spoken, lip-synced reply",
-    ],
-    tags: [
-      "Next.js",
-      "React",
-      "TypeScript",
-      "Tailwind CSS",
-      "ElevenLabs",
-      "PixiJS",
-      "Live2D",
-      "Framer Motion",
-      "HTML/CSS",
-    ],
-    links: [
-      { label: "GitHub", href: repoUrl("AniFriend") },
-      { label: "Devpost", href: "https://devpost.com/software/mybbg" },
-      { label: "live", href: "https://anifriend.vercel.app/" },
-    ],
-    media: [
-      {
-        file: "companions",
-        alt: "anifriend's start screen, titled choose your companion, with cards for arisa, chitose, surprise me and about us",
-        caption: "the companion picker",
-      },
-      {
-        file: "pipeline",
-        alt: "a flow diagram of how a message becomes a spoken, lip-synced reply: chat interface, gemini, elevenlabs, web audio, live2d and pixijs",
-        caption: "how a message becomes a spoken, lip-synced reply",
-      },
-    ],
-  },
-  {
-    slug: "moneybird",
-    title: "moneybird",
-    category: "hackathon",
-    org: "UofTHacks 13",
-    role: "team of 4 · frontend, sign-in and chat history",
-    location: "University of Toronto",
-    context: "AI chat product, frontend, sign-in and chat history",
-    timeline: "jan 16–18, 2026",
-    year: "2026",
-    purpose:
-      "an AI-supported financial wellness companion that helps users process money stress, receive empathetic support, and break financial problems into practical next steps",
-    bullets: [
-      "built most of the frontend: the chat screen, the financial dashboard, and the action-plan cards that turn advice into next steps",
-      "added sign-in and a financial profile form",
-      "connected the chat to the database: each conversation gets a session id and its history is saved to Supabase",
-      "added the research agent that searches the web for financial information with Tavily, and made the agents reply in formatted text",
-    ],
-    tags: ["Next.js", "React", "TypeScript", "Tailwind CSS", "Supabase", "Tavily", "HTML/CSS"],
-    links: [
-      { label: "GitHub", href: repoUrl("MoneyBird") },
-      { label: "Devpost", href: "https://devpost.com/software/mind-money" },
-    ],
-    media: [
-      {
-        file: "chat",
-        alt: "moneybird's chat: someone says they're stressed about money, the reply is kind and asks for their income, debt and expenses, then answers their numbers with first steps and starts a financial action plan",
-        caption: "the chat: it asks how you're doing before it asks for numbers",
-      },
-      {
-        file: "plan",
-        alt: "the financial action plan card from the chat: two quick wins and three core actions tagged easy, medium and hard with a time frame, a button to open the full financial dashboard and a note that the data is saved to it",
-        caption: "the action plan the chat writes, saved to the dashboard",
-      },
-      {
-        file: "profile",
-        alt: "the financial profile form in the financial command center: monthly net income, employment status, rent, groceries and utilities, total savings and total debt, with a save button",
-        caption: "the financial profile",
+          "the home page: coverage, points and a tuition cash-back bar up top, savings challenges below with edit and delete buttons (challenge pictures redrawn, since the AI ones expired)",
       },
     ],
   },
@@ -604,35 +596,43 @@ export const projects = [
     ],
   },
   {
-    slug: "sunlife-campus",
-    title: "sun life campus",
+    slug: "moneybird",
+    title: "moneybird",
     category: "hackathon",
-    org: "GeeseHacks 2025",
-    role: "team of 3 · home page, challenge cards and shop",
-    location: "waterloo, on",
-    context: "student finance app, frontend, rewards",
-    timeline: "jan 25–26, 2025",
-    year: "2025",
+    org: "UofTHacks 13",
+    role: "team of 4 · frontend, sign-in and chat history",
+    location: "University of Toronto",
+    context: "AI chat product, frontend, sign-in and chat history",
+    timeline: "jan 16–18, 2026",
+    year: "2026",
     purpose:
-      "a gamified student finance app that helps users track insurance-related finances, create AI-guided savings challenges, and earn rewards for healthy financial habits",
+      "an AI-supported financial wellness companion that helps users process money stress, receive empathetic support, and break financial problems into practical next steps",
     bullets: [
-      "built the home page: an insurance coverage card and a carousel of savings challenge cards with edit and delete buttons",
-      "built a prototype shop front where you spend points, plus the navbar and profile link",
-      "added the links on the learning page's education-centre buttons, and the favicon and page styling",
+      "built most of the frontend: the chat screen, the financial dashboard, and the action-plan cards that turn advice into next steps",
+      "added sign-in and a financial profile form",
+      "connected the chat to the database: each conversation gets a session id and its history is saved to Supabase",
+      "added the research agent that searches the web for financial information with Tavily, and made the agents reply in formatted text",
     ],
-    tags: ["Next.js", "React", "TypeScript", "Tailwind CSS", "MongoDB", "HTML/CSS"],
-    links: [{ label: "GitHub", href: repoUrl("SunLifeCampus") }],
+    tags: ["Next.js", "React", "TypeScript", "Tailwind CSS", "Supabase", "Tavily", "HTML/CSS"],
+    links: [
+      { label: "GitHub", href: repoUrl("MoneyBird") },
+      { label: "Devpost", href: "https://devpost.com/software/mind-money" },
+    ],
     media: [
       {
-        file: "shop",
-        alt: "the rewards shop: four perks with photos and point prices, campus merch for 300, 15% off textbook purchases for 200, $35 cash back for 400 and free coffee at the campus cafe for 150, each with a buy button",
-        caption: "the rewards shop: perks cost points, and buying one takes them off your balance",
+        file: "chat",
+        alt: "moneybird's chat: someone says they're stressed about money, the reply is kind and asks for their income, debt and expenses, then answers their numbers with first steps and starts a financial action plan",
+        caption: "the chat: it asks how you're doing before it asks for numbers",
       },
       {
-        file: "home",
-        alt: "the home page: cards for available coverage, ranking, a 12-day streak and 1000 points, a cash back towards tuition progress bar, then three illustrated savings challenge cards, two with an edit button and one completed with a delete button",
-        caption:
-          "the home page: coverage, points and a tuition cash-back bar up top, savings challenges below with edit and delete buttons (challenge pictures redrawn, since the AI ones expired)",
+        file: "plan",
+        alt: "the financial action plan card from the chat: two quick wins and three core actions tagged easy, medium and hard with a time frame, a button to open the full financial dashboard and a note that the data is saved to it",
+        caption: "the action plan the chat writes, saved to the dashboard",
+      },
+      {
+        file: "profile",
+        alt: "the financial profile form in the financial command center: monthly net income, employment status, rent, groceries and utilities, total savings and total debt, with a save button",
+        caption: "the financial profile",
       },
     ],
   },
