@@ -339,6 +339,7 @@ export const projects = [
     title: "ai room editor",
     category: "personal",
     org: "personal project",
+    role: "solo",
     context: "interactive canvas editor, AI-assisted data entry",
     timeline: "aug 2026 – present",
     year: "2026",
