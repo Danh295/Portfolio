@@ -389,6 +389,9 @@ const INSERT_KEYS = new Set(["i", "a", "o", "I", "A", "O", "s", "S", "c", "C", "
 export function vimKey(S, key, ctrl = false) {
   const res = (o) => ({ handled: true, ...o });
 
+  // Shift's own keydown comes before `$`, `G` or `Z`: alone it must not cancel a waiting d or Z.
+  if (key === "Shift" || key === "Control" || key === "CapsLock") return res({ state: S });
+
   // command line and search
   if (S.mode === "cmd" || S.mode === "search") {
     // Leaving : that was opened from visual mode returns to that selection; otherwise

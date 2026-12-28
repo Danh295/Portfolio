@@ -80,3 +80,14 @@ test("a clipboard note keeps a line count message and yields to a later key", ()
   assert.ok(later.msg.startsWith("E492"), later.msg);
   assert.equal(clipNote(later, "3 lines yanked", true), later, "a later message wins");
 });
+
+test("a modifier pressed on its own leaves a half-typed command waiting (d$, dG, 2G, ZZ)", () => {
+  // What a keyboard really sends: Shift's own keydown comes before the shifted key's.
+  assert.deepEqual(keys(["one two"], ["w", "d", "Shift", "$"]).lines, ["one "]);
+  assert.deepEqual(keys(["a", "b", "c"], ["j", "d", "Shift", "G"]).lines, ["a"]);
+  assert.equal(keys(["a", "b", "c"], ["2", "Shift", "G"]).r, 1);
+  assert.deepEqual(keys(["a", "b"], ["d", "CapsLock", "d"]).lines, ["b"]);
+  let r = { state: openBuffer("a.txt", ["a"]) };
+  for (const k of ["Shift", "Z", "Shift", "Z"]) r = vimKey(r.state, k);
+  assert.equal(r.quit, true);
+});
