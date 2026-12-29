@@ -297,6 +297,13 @@ export const projects = [
     ],
     tags: ["C++", "CMake", "SQLite", "CLI11", "toml++", "GoogleTest", "Homebrew", "macOS"],
     links: [{ label: "GitHub", href: repoUrl("foldaway") }],
+    media: [
+      {
+        file: "plan",
+        alt: "a terminal running foldaway run --dry-run on a downloads folder: four files listed with the folders they would move to, and two left alone, one with no matching rule and one still downloading",
+        caption: "a dry run: where each file would go, and why the rest stay put",
+      },
+    ],
   },
   {
     slug: "herdr-bridge",

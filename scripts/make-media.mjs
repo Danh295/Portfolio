@@ -60,6 +60,7 @@ const SOURCES = [
   { slug: "puppetmaster", file: "record", from: "puppetmaster/record.png" },
   { slug: "puppetmaster", file: "gesture", from: "puppetmaster/gesture.png" },
   { slug: "puppetmaster", file: "trim", from: "puppetmaster/trim.png" },
+  { slug: "foldaway", file: "plan", from: "foldaway/plan.png" },
   { slug: "opera-ai", file: "step", from: "opera-ai/step.png" },
   { slug: "opera-ai", file: "upload", from: "opera-ai/upload.png" },
   { slug: "weekly-updates-bot", file: "post", from: "weekly-updates-bot/post.png" },
