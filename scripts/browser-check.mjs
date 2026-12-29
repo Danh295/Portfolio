@@ -2811,7 +2811,7 @@ await run(
     check("the section was waiting before focus", waiting === "pending", { waiting });
     check(
       "the focused row's name is its fixed label, in full, at once",
-      focused === (await want(last)) && /project \d+ of \d+$/.test(focused ?? ""),
+      focused === (await want(last)) && /project \d+ of \d+: \S/.test(focused ?? ""),
       { focused },
     );
     // WCAG 2.5.3: the name starts with the row's visible number and carries its title.

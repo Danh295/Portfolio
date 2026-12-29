@@ -113,14 +113,21 @@ test("the hero's stops are read out by name; everything else reads nothing", () 
 });
 
 // A11Y-01: a project row's name is fixed text, never read from the text the type-in blanks.
-test("projectRowName: number, title, category, org, year and the row's place", () => {
+test("projectRowName: the row's text and place, then its purpose", () => {
+  const row = {
+    title: "recall",
+    category: "web",
+    org: "personal",
+    year: 2026,
+    purpose: "finds notes",
+  };
   assert.equal(
-    projectRowName({ title: "recall", category: "web", org: "personal", year: 2026 }, 1, 10),
-    "02 recall web personal 2026, project 2 of 10",
+    projectRowName(row, 1, 10),
+    "02 recall web personal 2026, project 2 of 10: finds notes",
   );
   assert.equal(
-    projectRowName({ title: "recall", category: "web", org: "personal", year: 2026 }, 0, 3, "07"),
-    "07 recall web personal 2026, project 1 of 3",
+    projectRowName(row, 0, 3, "07"),
+    "07 recall web personal 2026, project 1 of 3: finds notes",
     "the number shown on the row, when a filter changes its place",
   );
 });

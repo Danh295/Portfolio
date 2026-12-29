@@ -171,7 +171,7 @@
     font-size: 18px;
   }
 
-  /* Two lines, so 16 projects don't push experience far down; the project page has it all. */
+  /* Two lines, so a long list doesn't push experience far down; the project page has it all. */
   .purpose {
     display: -webkit-box;
     -webkit-box-orient: vertical;
