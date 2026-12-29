@@ -78,7 +78,7 @@
   width: 100%;
   display: grid;
   grid-template-columns: 40px minmax(0, 1.1fr) 100px minmax(0, 1.4fr) 44px 24px;
-  gap: 16px;
+  gap: 6px 16px;
   align-items: baseline;
   padding: 15px 8px;
   border-bottom: 1px solid var(--line);
@@ -125,6 +125,13 @@
   font-size: 14px;
 }
 
+.purpose {
+  grid-column: 2 / -2;
+  font-size: 12px;
+  line-height: 1.5;
+  opacity: 0.65;
+}
+
 @media (max-width: 760px) {
   .tree {
     flex: 1 1 100%;
@@ -162,6 +169,14 @@
 
   .title {
     font-size: 18px;
+  }
+
+  /* Two lines, so 16 projects don't push experience far down; the project page has it all. */
+  .purpose {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
   }
 }
 

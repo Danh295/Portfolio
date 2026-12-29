@@ -78,7 +78,7 @@ export default function ProjectList({ list, filter, sel, active, listRef, onFilt
               aria-current={on ? "true" : undefined}
               aria-label={projectRowName(p, i, list.length, pad(projects.indexOf(p) + 1))}
               onClick={inApp(() => onOpen(p.slug))}
-              data-tip={p.purpose}
+              aria-describedby={"purpose-" + p.slug}
               className={on ? styles.rowOn : styles.row}
             >
               <span className={styles.no}>{pad(projects.indexOf(p) + 1)}</span>
@@ -87,6 +87,9 @@ export default function ProjectList({ list, filter, sel, active, listRef, onFilt
               <span className={styles.org}>{p.org}</span>
               <span className={styles.small}>{p.year}</span>
               <span className={styles.arrow}>{on ? "↲" : "→"}</span>
+              <span id={"purpose-" + p.slug} className={styles.purpose}>
+                {p.purpose}
+              </span>
             </a>
           );
         })}

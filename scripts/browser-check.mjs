@@ -2833,8 +2833,8 @@ await run(
     check(
       "while the focused row's text was never blanked",
       text.trim().length > 10 &&
-        // the trailing arrow turns into ↲ once the row is selected: compare the rest
-        later.text.slice(0, -1) === text.slice(0, -1),
+        // the arrow turns into ↲ once the row is selected: compare the rest
+        later.text.replace("↲", "→") === text,
       { text, later: later.text },
     );
     check("another row has its name while the rows type in", other === (await want(0)), { other });
