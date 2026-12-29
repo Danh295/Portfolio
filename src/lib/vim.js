@@ -390,7 +390,7 @@ export function vimKey(S, key, ctrl = false) {
   const res = (o) => ({ handled: true, ...o });
 
   // Shift's own keydown comes before `$`, `G` or `Z`: alone it must not cancel a waiting d or Z.
-  if (key === "Shift" || key === "Control" || key === "CapsLock") return res({ state: S });
+  if (["Shift", "Control", "CapsLock", "AltGraph"].includes(key)) return res({ state: S });
 
   // command line and search
   if (S.mode === "cmd" || S.mode === "search") {

@@ -87,6 +87,7 @@ test("a modifier pressed on its own leaves a half-typed command waiting (d$, dG,
   assert.deepEqual(keys(["a", "b", "c"], ["j", "d", "Shift", "G"]).lines, ["a"]);
   assert.equal(keys(["a", "b", "c"], ["2", "Shift", "G"]).r, 1);
   assert.deepEqual(keys(["a", "b"], ["d", "CapsLock", "d"]).lines, ["b"]);
+  assert.deepEqual(keys(["one two"], ["d", "AltGraph", "$"]).lines, [""]);
   let r = { state: openBuffer("a.txt", ["a"]) };
   for (const k of ["Shift", "Z", "Shift", "Z"]) r = vimKey(r.state, k);
   assert.equal(r.quit, true);
